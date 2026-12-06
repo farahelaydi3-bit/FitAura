@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Your style foundation | Fitaura</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;1,500&family=Inter:wght@400;500;600&display=swap"
+        rel="stylesheet">
+
+    <!-- Load order: variables > base > components > page -->
+    <link rel="stylesheet" href="../../assets/css/variables.css">
+    <link rel="stylesheet" href="../../assets/css/base.css">
+    <link rel="stylesheet" href="../../assets/css/components.css">
+    <link rel="stylesheet" href="../../assets/css/pages/onboarding.css">
+        <script src="../../assets/js/Theme.js"></script>
+
+</head>
+
+<body>
+
+    <!-- SVG icons -->
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+        <symbol id="icon-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"
+            stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 12.5l5 5L20 6.5" />
+        </symbol>
+        <symbol id="icon-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+            stroke-linecap="round" stroke-linejoin="round">
+            <path d="M5 12h14M13 6l6 6-6 6" />
+        </symbol>
+    </svg>
+
+    <header class="onboarding-header">
+        <div class="container onboarding-header__inner">
+            <a href="../../index.html" class="logo" aria-label="Fitaura home">
+                <span class="logo__word onboarding-logo__word">FITAURA</span>
+                <span class="logo__tag">AI Wardrobe</span>
+            </a>
+            <a href="../app/dashboard.html" class="navbar__text-link onboarding-skip" data-skip>Skip for now</a>
+        </div>
+    </header>
+
+    <main class="onboarding">
+        <div class="onboarding__inner">
+
+            <!-- Progress -->
+            <div class="progress">
+                <span class="progress__label">Step 1 of 3</span>
+                <div class="progress__bar" role="progressbar" aria-valuemin="1" aria-valuemax="3" aria-valuenow="1"
+                    aria-label="Step 1 of 3">
+                    <span class="progress__seg is-done"></span>
+                    <span class="progress__seg"></span>
+                    <span class="progress__seg"></span>
+                </div>
+            </div>
+
+            <!-- Heading -->
+            <div class="onboarding__head">
+                <span class="eyebrow">Your style foundation</span>
+                <h1 class="onboarding__title">What feels most like <span class="accent">you?</span></h1>
+                <p class="onboarding__sub">Choose as many as you like. You can change this anytime.</p>
+            </div>
+
+            <!-- Style choices -->
+            <fieldset class="style-grid">
+                <legend class="visually-hidden">Choose your styles</legend>
+
+                <label class="style-card">
+                    <input class="style-card__input" type="checkbox" name="style" value="minimal">
+                    <span class="style-card__box">
+                        <span class="photo style-card__photo" data-label="images/style-minimal.jpg">
+                            <img src="../../assets/images/minimal-outfit.png" alt="" onerror="this.remove()">
+                        </span>
+                        <span class="style-card__foot">
+                            <span class="style-card__name">Minimal</span>
+                            <svg class="icon style-card__check" aria-hidden="true">
+                                <use href="#icon-check" />
+                            </svg>
+                        </span>
+                    </span>
+                </label>
+
+                <label class="style-card">
+                    <input class="style-card__input" type="checkbox" name="style" value="classic">
+                    <span class="style-card__box">
+                        <span class="photo style-card__photo" data-label="images/style-classic.jpg">
+                            <img src="../../assets/images/classic-outfit.jpg" alt="" onerror="this.remove()">
+                        </span>
+                        <span class="style-card__foot">
+                            <span class="style-card__name">Classic</span>
+                            <svg class="icon style-card__check" aria-hidden="true">
+                                <use href="#icon-check" />
+                            </svg>
+                        </span>
+                    </span>
+                </label>
+
+                <label class="style-card">
+                    <input class="style-card__input" type="checkbox" name="style" value="relaxed">
+                    <span class="style-card__box">
+                        <span class="photo style-card__photo" data-label="images/style-relaxed.jpg">
+                            <img src="../../assets/images/relaxed-outfit.jpg" alt="" onerror="this.remove()">
+                        </span>
+                        <span class="style-card__foot">
+                            <span class="style-card__name">Relaxed</span>
+                            <svg class="icon style-card__check" aria-hidden="true">
+                                <use href="#icon-check" />
+                            </svg>
+                        </span>
+                    </span>
+                </label>
+
+                <label class="style-card">
+                    <input class="style-card__input" type="checkbox" name="style" value="expressive">
+                    <span class="style-card__box">
+                        <span class="photo style-card__photo" data-label="images/style-expressive.jpg">
+                            <img src="../../assets/images/expressive-outfit.jpg" alt="" onerror="this.remove()">
+                        </span>
+                        <span class="style-card__foot">
+                            <span class="style-card__name">Expressive</span>
+                            <svg class="icon style-card__check" aria-hidden="true">
+                                <use href="#icon-check" />
+                            </svg>
+                        </span>
+                    </span>
+                </label>
+
+                <label class="style-card">
+                    <input class="style-card__input" type="checkbox" name="style" value="romantic">
+                    <span class="style-card__box">
+                        <span class="photo style-card__photo" data-label="images/style-romantic.jpg">
+                            <img src="../../assets/images/romantic-outfit.jpg" alt="" onerror="this.remove()">
+                        </span>
+                        <span class="style-card__foot">
+                            <span class="style-card__name">Romantic</span>
+                            <svg class="icon style-card__check" aria-hidden="true">
+                                <use href="#icon-check" />
+                            </svg>
+                        </span>
+                    </span>
+                </label>
+
+                <label class="style-card">
+                    <input class="style-card__input" type="checkbox" name="style" value="streetwear">
+                    <span class="style-card__box">
+                        <span class="photo style-card__photo" data-label="images/style-streetwear.jpg">
+                            <img src="../../assets/images/sweetwear-outfit.jpg" alt="" onerror="this.remove()">
+                        </span>
+                        <span class="style-card__foot">
+                            <span class="style-card__name">Streetwear</span>
+                            <svg class="icon style-card__check" aria-hidden="true">
+                                <use href="#icon-check" />
+                            </svg>
+                        </span>
+                    </span>
+                </label>
+            </fieldset>
+
+            <!-- Continue -->
+            <div class="onboarding__actions">
+                <button type="button" class="btn btn--primary" id="continue-btn" disabled>
+                    Continue
+                    <svg class="icon" aria-hidden="true">
+                        <use href="#icon-arrow" />
+                    </svg>
+                </button>
+            </div>
+
+        </div>
+    </main>
+
+    <script src="../../assets/js/onboarding.js"></script>
+</body>
+
+</html>

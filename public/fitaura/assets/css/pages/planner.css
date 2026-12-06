@@ -1,0 +1,435 @@
+/* =====================================================
+   FITAURA: planner page
+   App shell (sidebar, .main) comes from dashboard.css.
+   ===================================================== */
+
+/* ---------- Header ---------- */
+.planner-head {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 2rem;
+    margin-bottom: 2.6rem;
+}
+
+.planner-head .eyebrow {
+    margin-bottom: 1.1rem;
+    font-size: 0.72rem;
+    letter-spacing: 0.14em;
+}
+
+.planner-head__title {
+    margin-bottom: 0.6rem;
+    font-size: clamp(2.6rem, 4.5vw, 3.7rem);
+    line-height: 1.05;
+}
+
+.planner-head__sub {
+    margin: 0;
+    color: var(--umber);
+    font-size: 0.95rem;
+}
+
+.week-nav {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    flex: none;
+    padding-bottom: 0.9rem;
+}
+
+.week-nav__label {
+    min-width: 5.5rem;
+    font-size: 0.85rem;
+    font-weight: 600;
+    text-align: center;
+}
+
+.week-nav__btn {
+    display: grid;
+    place-items: center;
+    width: 2rem;
+    height: 2rem;
+    padding: 0;
+    background: none;
+    border: 0;
+    border-radius: 50%;
+    color: var(--charcoal);
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+
+.week-nav__btn:hover {
+    background: var(--linen);
+}
+
+.week-nav__btn .icon {
+    width: 0.9rem;
+    height: 0.9rem;
+}
+
+/* ---------- Week grid ---------- */
+.week-scroll {
+    overflow-x: auto;
+}
+
+.week {
+    min-width: 62rem;
+    background: var(--surface);
+    border: var(--border);
+}
+
+.week__weather,
+.week__days {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+}
+
+.week__weather {
+    border-bottom: var(--border);
+}
+
+.wx {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.7rem;
+    padding: 1.05rem 0.5rem;
+    color: var(--umber);
+    font-size: 0.65rem;
+}
+
+.wx+.wx,
+.day+.day {
+    border-left: var(--border);
+}
+
+.wx .icon {
+    width: 1.3rem;
+    height: 1.3rem;
+    color: var(--accent-text);
+}
+
+.wx__temp {
+    color: var(--charcoal);
+    font-weight: 600;
+}
+
+/* Day */
+.day {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    padding: 1.2rem 0.95rem 1rem;
+}
+
+.day.is-today {
+    background: var(--surface);
+}
+
+.day__top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    margin-bottom: 1.2rem;
+    min-height: 2.5rem;
+}
+
+.day__name {
+    color: var(--umber);
+    font-size: 0.62rem;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+
+.day__date {
+    text-align: right;
+}
+
+.day__num {
+    display: block;
+    font-family: var(--font-heading);
+    font-size: 1.4rem;
+    font-weight: 500;
+    line-height: 1.1;
+}
+
+.day__today {
+    display: block;
+    margin-top: 0.6rem;
+    color: var(--umber-soft);
+    font-size: 0.45rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+}
+
+/* Planned look */
+.look {
+    display: block;
+    width: 100%;
+    padding: 0;
+    background: none;
+    border: 0;
+    color: var(--charcoal);
+    text-align: left;
+    cursor: pointer;
+}
+
+.look__photo {
+    display: block;
+    aspect-ratio: 3 / 4;
+    margin-bottom: 1rem;
+}
+
+.look__title {
+    display: block;
+    font-family: var(--font-heading);
+    font-size: 1.25rem;
+    font-weight: 500;
+    line-height: 1.15;
+}
+
+.look__tag {
+    display: block;
+    margin-top: 0.5rem;
+    color: var(--umber);
+    font-size: 0.6rem;
+}
+
+.look:hover .look__title {
+    color: var(--accent-text);
+}
+
+/* Empty day */
+.slot {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.25rem;
+    width: 100%;
+    min-height: 21rem;
+    padding: 1rem;
+    background: none;
+    border: 1px dashed var(--taupe);
+    color: var(--charcoal);
+    cursor: pointer;
+    transition: background-color 0.2s, border-color 0.2s;
+}
+
+.slot:hover {
+    background: var(--linen);
+    border-color: var(--accent-text);
+}
+
+.slot__plus {
+    display: grid;
+    place-items: center;
+    width: 2.4rem;
+    height: 2.4rem;
+    margin-bottom: 0.7rem;
+    background: var(--blush);
+    border-radius: 50%;
+    color: var(--accent-text);
+}
+
+.slot__plus .icon {
+    width: 1.1rem;
+    height: 1.1rem;
+}
+
+.slot__title {
+    font-size: 0.7rem;
+    font-weight: 600;
+}
+
+.slot__sub {
+    color: var(--umber);
+    font-size: 0.6rem;
+}
+
+/* ---------- Suggestion bar ---------- */
+.suggest {
+    display: flex;
+    align-items: center;
+    gap: 1.2rem;
+    margin-top: 1.4rem;
+    padding: 1.3rem 1.3rem 1.3rem 1.5rem;
+    background: var(--surface);
+    border: var(--border);
+    border-radius: var(--radius-card);
+}
+
+.suggest[hidden] {
+    display: none;
+}
+
+.suggest__icon {
+    flex: none;
+    width: 1.3rem;
+    height: 1.3rem;
+    color: var(--accent-text);
+}
+
+.suggest__text {
+    flex: 1;
+    margin: 0;
+    color: var(--umber);
+    font-size: 0.75rem;
+}
+
+.suggest__text strong {
+    color: var(--charcoal);
+    font-weight: 600;
+}
+
+.suggest .btn {
+    flex: none;
+    padding: 1.05rem 1.5rem;
+    font-size: 0.95rem;
+}
+
+/* ---------- Look picker dialog ---------- */
+.picker {
+    width: min(34rem, calc(100% - 2rem));
+    padding: 1.8rem;
+    background: var(--ivory);
+    border: var(--border);
+    border-radius: var(--radius-card);
+    box-shadow: var(--shadow-soft);
+    color: var(--charcoal);
+}
+
+.picker::backdrop {
+    background: rgba(37, 37, 37, 0.35);
+}
+
+.picker__head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    margin-bottom: 1.4rem;
+}
+
+.picker__head .eyebrow {
+    margin-bottom: 0.4rem;
+    font-size: 0.65rem;
+}
+
+.picker__title {
+    margin: 0;
+    font-size: 1.9rem;
+}
+
+.picker__close {
+    display: grid;
+    place-items: center;
+    width: 2rem;
+    height: 2rem;
+    padding: 0;
+    background: none;
+    border: 0;
+    border-radius: 50%;
+    color: var(--charcoal);
+    cursor: pointer;
+}
+
+.picker__close:hover {
+    background: var(--linen);
+}
+
+.picker__close .icon {
+    width: 1rem;
+    height: 1rem;
+}
+
+.picker__list {
+    display: grid;
+    gap: 0.6rem;
+}
+
+.pick {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    width: 100%;
+    padding: 0.7rem;
+    background: var(--surface);
+    border: var(--border);
+    border-radius: var(--radius-small);
+    color: var(--charcoal);
+    text-align: left;
+    cursor: pointer;
+    transition: border-color 0.2s;
+}
+
+.pick:hover {
+    border-color: var(--accent-text);
+}
+
+.pick__photo {
+    flex: none;
+    width: 3.4rem;
+    height: 4.2rem;
+    border-radius: 3px;
+}
+
+.pick__photo::before {
+    display: none;
+}
+
+.pick__title {
+    display: block;
+    font-family: var(--font-heading);
+    font-size: 1.25rem;
+    line-height: 1.15;
+}
+
+.pick__tag {
+    display: block;
+    margin-top: 0.25rem;
+    color: var(--umber);
+    font-size: 0.68rem;
+}
+
+.picker__remove {
+    margin-top: 1.2rem;
+    padding: 0;
+    background: none;
+    border: 0;
+    border-bottom: 1px solid currentColor;
+    font: 500 0.8rem/1.6 var(--font-body);
+    color: var(--error);
+    cursor: pointer;
+}
+
+.picker__remove[hidden] {
+    display: none;
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 720px) {
+    .planner-head {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 1.2rem;
+    }
+
+    .week-nav {
+        padding-bottom: 0;
+    }
+
+    .suggest {
+        flex-wrap: wrap;
+    }
+
+    .suggest__text {
+        flex-basis: calc(100% - 3rem);
+    }
+
+    .suggest .btn {
+        width: 100%;
+    }
+}

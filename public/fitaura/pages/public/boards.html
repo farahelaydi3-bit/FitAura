@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>The Fitaura Edit | FITAURA</title>
+    <meta name="description" content="Browse outfit ideas, public style boards and featured pieces on FITAURA.">
+    <script src="../../assets/js/Theme.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../../assets/css/variables.css">
+    <link rel="stylesheet" href="../../assets/css/base.css">
+    <link rel="stylesheet" href="../../assets/css/components.css">
+    <link rel="stylesheet" href="../../assets/css/pages/public.css">
+</head>
+<body>
+    <header class="navbar">
+        <div class="container container--wide navbar__inner">
+            <a class="logo" href="../../index.html" aria-label="FITAURA home"><span class="logo__word">FITAURA</span><span class="logo__tag">AI Wardrobe</span></a>
+            <button class="navbar__toggle" type="button" aria-expanded="false" aria-controls="site-menu" aria-label="Toggle menu"><span aria-hidden="true">☰</span></button>
+            <div class="navbar__menu" id="site-menu">
+                <nav class="navbar__links" aria-label="Primary"><a class="is-current" href="boards.html">The Edit</a><a href="#featured-stores">Partner stores</a><a href="../../index.html#how-it-works">How it works</a><a href="../../index.html#pricing">Plans</a></nav>
+                <div class="navbar__actions"><a class="navbar__text-link" href="../auth/login.html">Log in</a><a class="btn btn--primary btn--sm" href="../auth/signup.html">Create your closet</a></div>
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <section class="public-hero">
+            <div class="container public-hero__inner">
+                <div class="public-hero__copy">
+                    <span class="eyebrow">FITAURA · PUBLIC BOARD</span>
+                    <h1>Outfit ideas for <em class="accent">real days.</em></h1>
+                    <p>Browse boards by occasion. Open a look to see its pieces, save it, or use it as a starting point for your own closet.</p>
+                    <a class="btn btn--primary" href="#boards">Choose a board <span aria-hidden="true">↓</span></a>
+                </div>
+                <div class="public-hero__image photo" data-label="The Fitaura Edit">
+                    <img src="../../assets/images/expressive-outfit.jpg" alt="A curated neutral outfit idea" onerror="this.remove()">
+                    <span class="public-hero__stamp">Wear what<br>feels like you</span>
+                </div>
+            </div>
+        </section>
+
+        <section class="public-board-section" id="boards">
+            <div class="container">
+                <div class="board-shelf" aria-labelledby="board-shelf-title">
+                    <div class="board-shelf__head"><div><span class="eyebrow">Browse by real-life plans</span><h2 id="board-shelf-title">Choose a <em class="accent">board.</em></h2></div><span class="board-shelf__hint">Select one to see its looks ↓</span></div>
+                    <div class="board-shelf__grid">
+                        <a class="public-board-tile" href="#looks-grid" data-board-filter="work" aria-label="Open the workweek board"><img src="../../assets/images/classic-outfit.jpg" alt=""><span class="public-board-tile__copy"><small>02 LOOKS</small><strong>The workweek board</strong></span></a>
+                        <a class="public-board-tile" href="#looks-grid" data-board-filter="everyday" aria-label="Open the everyday board"><img src="../../assets/images/relaxed-outfit.jpg" alt=""><span class="public-board-tile__copy"><small>02 LOOKS</small><strong>Everyday, on repeat</strong></span></a>
+                        <a class="public-board-tile" href="#looks-grid" data-board-filter="occasion" aria-label="Open the occasion board"><img src="../../assets/images/romantic-outfit.jpg" alt=""><span class="public-board-tile__copy"><small>02 LOOKS</small><strong>Plans after five</strong></span></a>
+                    </div>
+                </div>
+                <section class="store-shelf" id="featured-stores" aria-labelledby="store-shelf-title">
+                    <div class="store-shelf__head"><div><span class="eyebrow">Paid placements · clearly marked</span><h2 id="store-shelf-title">Featured <em class="accent">stores.</em></h2><p>Browse pieces from brands supporting the Fitaura public board. Product details stay here; Fitaura does not sell or ship items.</p></div></div>
+                    <div class="store-grid">
+                        <article class="store-card"><span class="store-card__tag">SPONSORED</span><img src="../../assets/images/Chocolate-wool-coat.jpg" alt="Brown wool coat featured by Maison Row"><div class="store-card__body"><span class="store-card__brand">Maison Row</span><h3>Chocolate wool coat</h3><p>Featured in “Dinner, your way.”</p><button class="store-card__link" type="button" data-look="dinner">See it in the look <span aria-hidden="true">↗</span></button></div></article>
+                        <article class="store-card"><span class="store-card__tag">SPONSORED</span><img src="../../assets/images/minimal-outfit.png" alt="Minimal statement layer featured by Form Studio"><div class="store-card__body"><span class="store-card__brand">Form Studio</span><h3>The finishing layer</h3><p>Featured in a workwear look.</p><button class="store-card__link" type="button" data-look="layer">See it in the look <span aria-hidden="true">↗</span></button></div></article>
+                        <article class="store-card"><span class="store-card__tag">SPONSORED</span><img src="../../assets/images/item-grey-cardigan.jpg" alt="Grey cardigan featured by Common Thread"><div class="store-card__body"><span class="store-card__brand">Common Thread</span><h3>Soft grey cardigan</h3><p>Featured in “Weekend ease.”</p><button class="store-card__link" type="button" data-look="weekend">See it in the look <span aria-hidden="true">↗</span></button></div></article>
+                    </div>
+                </section>
+                <div class="public-board-head">
+                    <div><span class="eyebrow">Inside the boards</span><h2>Looks you can <em class="accent">make your own.</em></h2><p>Open a card to see the pieces. Sponsored items are labeled.</p></div>
+                    <label class="board-search"><span class="visually-hidden">Search boards</span><span aria-hidden="true">⌕</span><input id="board-search" type="search" placeholder="Search looks or occasions"></label>
+                </div>
+                <div class="board-filters" role="group" aria-label="Filter outfit boards">
+                    <button class="filter-chip is-active" type="button" data-filter="all" aria-pressed="true">All boards</button>
+                    <button class="filter-chip" type="button" data-filter="work" aria-pressed="false">Work</button>
+                    <button class="filter-chip" type="button" data-filter="everyday" aria-pressed="false">Everyday</button>
+                    <button class="filter-chip" type="button" data-filter="occasion" aria-pressed="false">Occasions</button>
+                    <button class="filter-chip" type="button" data-filter="featured" aria-pressed="false">Featured pieces</button>
+                </div>
+
+                <div class="looks-grid" id="looks-grid">
+                    <article class="look-card" data-category="work" data-title="quiet confidence workwear">
+                        <button class="look-card__open" type="button" data-look="quiet" aria-label="View Quiet confidence look">
+                            <span class="photo look-card__image"><img src="../../assets/images/classic-outfit.jpg" alt="Polished neutral workwear outfit" onerror="this.remove()"></span>
+                            <span class="look-card__body"><span class="look-card__eyebrow">THE WEEKDAY EDIT · WORK</span><span class="look-card__title">Quiet confidence</span><span class="look-card__caption">Clean layers for a day that moves from desk to dinner.</span><span class="look-card__source">FITAURA editorial</span></span>
+                        </button>
+                        <button class="look-card__save" type="button" data-save="quiet" aria-pressed="false">♡ <span>Save look</span></button>
+                    </article>
+                    <article class="look-card" data-category="everyday" data-title="soft layers everyday">
+                        <button class="look-card__open" type="button" data-look="soft" aria-label="View Soft layers look">
+                            <span class="photo look-card__image"><img src="../../assets/images/relaxed-outfit.jpg" alt="Relaxed layered outfit" onerror="this.remove()"></span>
+                            <span class="look-card__body"><span class="look-card__eyebrow">THE EVERYDAY EDIT</span><span class="look-card__title">Soft layers</span><span class="look-card__caption">Easy pieces, thoughtful proportions, all-day comfort.</span><span class="look-card__source">FITAURA editorial</span></span>
+                        </button>
+                        <button class="look-card__save" type="button" data-save="soft" aria-pressed="false">♡ <span>Save look</span></button>
+                    </article>
+                    <article class="look-card look-card--sponsored" data-category="featured occasion" data-title="dinner your way occasion featured">
+                        <button class="look-card__open" type="button" data-look="dinner" aria-label="View Dinner your way featured look">
+                            <span class="photo look-card__image"><img src="../../assets/images/romantic-outfit.jpg" alt="Romantic evening outfit idea" onerror="this.remove()"></span>
+                            <span class="sponsor-label">AD</span>
+                            <span class="look-card__body"><span class="look-card__eyebrow">THE OCCASION EDIT</span><span class="look-card__title">Dinner, your way</span><span class="look-card__caption">An evening look with a featured piece from Maison Row.</span><span class="look-card__source">Sponsored by Maison Row</span></span>
+                        </button>
+                        <button class="look-card__save" type="button" data-save="dinner" aria-pressed="false">♡ <span>Save look</span></button>
+                    </article>
+                    <article class="look-card look-card--sponsored" data-category="everyday featured" data-title="weekend ease everyday featured">
+                        <button class="look-card__open" type="button" data-look="weekend" aria-label="View Weekend ease look">
+                            <span class="photo look-card__image"><img src="../../assets/images/sweetwear-outfit.jpg" alt="Relaxed weekend look" onerror="this.remove()"></span>
+                            <span class="sponsor-label">AD</span>
+                            <span class="look-card__body"><span class="look-card__eyebrow">EVERYDAY EDIT</span><span class="look-card__title">Weekend ease</span><span class="look-card__caption">A relaxed formula with a featured cardigan.</span><span class="look-card__source">Sponsored by Common Thread</span></span>
+                        </button>
+                        <button class="look-card__save" type="button" data-save="weekend" aria-pressed="false">♡ <span>Save look</span></button>
+                    </article>
+                    <article class="look-card look-card--sponsored" data-category="featured work" data-title="the perfect finishing layer featured work">
+                        <button class="look-card__open" type="button" data-look="layer" aria-label="View The finishing layer featured look">
+                            <span class="photo look-card__image"><img src="../../assets/images/minimal-outfit.png" alt="Minimal outfit with a statement layer" onerror="this.remove()"></span>
+                            <span class="sponsor-label">AD</span>
+                            <span class="look-card__body"><span class="look-card__eyebrow">WORKWEAR EDIT</span><span class="look-card__title">The finishing layer</span><span class="look-card__caption">A considered edit featuring a statement layer.</span><span class="look-card__source">Sponsored by Form Studio</span></span>
+                        </button>
+                        <button class="look-card__save" type="button" data-save="layer" aria-pressed="false">♡ <span>Save look</span></button>
+                    </article>
+                    <article class="look-card" data-category="occasion" data-title="modern romantic occasion">
+                        <button class="look-card__open" type="button" data-look="modern" aria-label="View Modern romantic look">
+                            <span class="photo look-card__image"><img src="../../assets/images/expressive-outfit.jpg" alt="Expressive occasion look" onerror="this.remove()"></span>
+                            <span class="look-card__body"><span class="look-card__eyebrow">DRESS-UP, YOUR WAY</span><span class="look-card__title">Modern romantic</span><span class="look-card__caption">A little softness, balanced with pieces that feel like you.</span><span class="look-card__source">FITAURA editorial</span></span>
+                        </button>
+                        <button class="look-card__save" type="button" data-save="modern" aria-pressed="false">♡ <span>Save look</span></button>
+                    </article>
+                </div>
+                <p class="empty-state" id="empty-state" hidden>No looks match that search. Try another word or category.</p>
+                <aside class="ad-note" id="ad-info"><span class="ad-note__icon" aria-hidden="true">✦</span><p><strong>Featured with care.</strong> Partner stores pay to feature selected pieces. Sponsored products are labeled; Fitaura only displays them and does not process purchases.</p><a class="ad-note__label" href="#featured-stores">Browse partner stores ↑</a></aside>
+            </div>
+        </section>
+
+        <section class="closet-bridge">
+            <div class="container closet-bridge__inner"><div><span class="eyebrow">Make the idea yours</span><h2>Already have something <em class="accent">like this?</em></h2><p>Bring a public look into your closet, find your own version, and plan when you’ll wear it.</p></div><a class="btn btn--primary" href="../auth/signup.html">Build my digital closet <span aria-hidden="true">→</span></a></div>
+        </section>
+    </main>
+
+    <dialog class="look-dialog" id="look-dialog" aria-labelledby="dialog-title">
+        <button class="look-dialog__close" type="button" aria-label="Close">×</button>
+        <div class="look-dialog__image photo"><img id="dialog-image" src="" alt="" onerror="this.style.display='none'"></div>
+        <div class="look-dialog__content"><span class="eyebrow" id="dialog-eyebrow"></span><h2 id="dialog-title"></h2><p id="dialog-copy"></p><div id="dialog-products" class="dialog-products"></div><p class="dialog-disclosure" id="dialog-disclosure" hidden>Featured placement from a Fitaura brand partner. You can explore the piece here; purchasing is not available through Fitaura.</p><a class="btn btn--primary" href="../auth/signup.html">Try this idea with my closet</a></div>
+    </dialog>
+    <div class="dialog-scrim" id="dialog-scrim" hidden></div>
+
+    <footer class="site-footer"><div class="container site-footer__grid"><div><div class="site-footer__brand"><span class="site-footer__word">FITAURA</span><span class="site-footer__tag">AI Wardrobe</span></div><p class="site-footer__tagline">More from what you already own.</p></div><nav aria-label="Explore"><h3 class="site-footer__heading">Explore</h3><ul><li><a href="boards.html">The Fitaura Edit</a></li><li><a href="../../index.html#pricing">Plans</a></li></ul></nav><nav aria-label="Account"><h3 class="site-footer__heading">Your account</h3><ul><li><a href="../auth/signup.html">Create an account</a></li><li><a href="../auth/login.html">Log in</a></li></ul></nav><p class="site-footer__notice">A style space for ideas, real closets, and thoughtful brand partnerships.</p></div></footer>
+    <script src="../../assets/js/main.js"></script>
+    <script src="../../assets/js/public-boards.js"></script>
+</body>
+</html>

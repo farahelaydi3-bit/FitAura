@@ -1,0 +1,133 @@
+/* =====================================================
+   FITAURA: base styles (reset, typography, layout helpers)
+   Load order: variables.css > base.css > components.css > page css
+   ===================================================== */
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 88px;
+    /* keeps anchors clear of the sticky navbar */
+}
+
+body {
+    margin: 0;
+    background: var(--ivory);
+    color: var(--charcoal);
+    font-family: var(--font-body);
+    font-size: 1rem;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+}
+
+img {
+    max-width: 100%;
+    display: block;
+}
+
+h1,
+h2,
+h3,
+h4 {
+    font-family: var(--font-heading);
+    font-weight: 500;
+    line-height: 1.1;
+    letter-spacing: -0.01em;
+    margin: 0 0 0.5em;
+}
+
+h1 {
+    font-size: clamp(2.7rem, 6vw, 4.5rem);
+}
+
+h2 {
+    font-size: clamp(2rem, 4vw, 3rem);
+}
+
+h3 {
+    font-size: 1.6rem;
+}
+
+p {
+    margin: 0 0 1em;
+}
+
+ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+a {
+    color: var(--accent-text);
+    text-decoration: none;
+    transition: color 0.2s;
+}
+
+a:hover {
+    color: var(--accent-text-hover);
+}
+
+:focus-visible {
+    outline: 2px solid var(--accent-text);
+    outline-offset: 3px;
+}
+
+/* Layout helpers */
+.container {
+    width: min(1640px, 100% - 2 * clamp(1.25rem, 7vw, 8.4rem));
+    margin-inline: auto;
+}
+
+.container--wide {
+    width: min(1730px, 100% - 2 * clamp(1.25rem, 5vw, 6rem));
+}
+
+/* navbar */
+.section {
+    padding-block: clamp(4rem, 7.2vw, 8.6rem);
+}
+
+.section--linen {
+    background: var(--linen);
+}
+
+.section-head {
+    max-width: 40rem;
+    margin-bottom: var(--space-6);
+}
+
+.section-head p {
+    color: var(--umber);
+    font-size: 1.125rem;
+}
+
+.text-muted {
+    color: var(--umber);
+}
+
+.visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html {
+        scroll-behavior: auto;
+    }
+
+    *,
+    *::before,
+    *::after {
+        animation: none !important;
+        transition: none !important;
+    }
+}

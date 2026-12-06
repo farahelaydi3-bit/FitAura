@@ -1,0 +1,357 @@
+/* =====================================================
+   FITAURA: outfit generator
+   App shell (sidebar, .main) comes from dashboard.css.
+   ===================================================== */
+
+/* ---------- Header ---------- */
+.gen-head {
+    margin-bottom: 3rem;
+}
+
+.gen-head .eyebrow {
+    margin-bottom: 1.1rem;
+    font-size: 0.72rem;
+    letter-spacing: 0.14em;
+}
+
+.gen-head__title {
+    margin-bottom: 0.6rem;
+    font-size: clamp(2.6rem, 4.5vw, 3.7rem);
+    line-height: 1.05;
+}
+
+.gen-head__sub {
+    max-width: 36rem;
+    margin: 0;
+    color: var(--umber);
+    font-size: 0.95rem;
+}
+
+/* ---------- Layout ---------- */
+.gen {
+    display: grid;
+    grid-template-columns: 23rem minmax(0, 1fr);
+    gap: 1.6rem;
+    align-items: start;
+}
+
+/* ---------- Controls ---------- */
+.gen-form {
+    display: grid;
+    gap: 1.7rem;
+    padding: 1.8rem;
+    background: var(--surface);
+    border: var(--border);
+    border-radius: var(--radius-card);
+    box-shadow: var(--shadow-soft);
+}
+
+.gen-group {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    min-width: 0;
+}
+
+.gen-group legend,
+.gen-field label {
+    display: block;
+    margin-bottom: 0.8rem;
+    padding: 0;
+    font-size: 0.82rem;
+    font-weight: 600;
+}
+
+.opts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.opt {
+    position: relative;
+    cursor: pointer;
+}
+
+.opt input,
+.segmented input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+}
+
+.opt span {
+    display: block;
+    padding: 0.75rem 1rem;
+    background: var(--surface);
+    border: 1px solid var(--line-input);
+    border-radius: var(--radius-pill);
+    font-size: 0.8rem;
+    line-height: 1.1;
+    transition: background-color 0.2s, border-color 0.2s, color 0.2s;
+}
+
+.opt:hover span {
+    border-color: var(--taupe);
+}
+
+.opt input:checked+span {
+    background: var(--blush);
+    border-color: var(--terracotta);
+    color: var(--accent-text);
+}
+
+.opt input:focus-visible+span,
+.segmented input:focus-visible+span {
+    outline: 2px solid var(--accent-text);
+    outline-offset: 3px;
+}
+
+.segmented {
+    display: inline-flex;
+    border: 1px solid var(--line-input);
+    border-radius: var(--radius-small);
+    overflow: hidden;
+}
+
+.segmented label {
+    position: relative;
+    cursor: pointer;
+}
+
+.segmented label+label {
+    border-left: 1px solid var(--line-input);
+}
+
+.segmented span {
+    display: block;
+    padding: 0.85rem 1.4rem;
+    font-size: 0.85rem;
+    transition: background-color 0.2s, color 0.2s;
+}
+
+.segmented input:checked+span {
+    background: var(--blush);
+    color: var(--accent-text);
+    font-weight: 600;
+}
+
+.gen-select {
+    position: relative;
+}
+
+.gen-select select {
+    width: 100%;
+    padding: 1rem 2.8rem 1rem 1rem;
+    background: var(--surface);
+    border: 1px solid var(--line-input);
+    border-radius: var(--radius-small);
+    font: 400 0.88rem/1.2 var(--font-body);
+    color: var(--charcoal);
+    cursor: pointer;
+    -webkit-appearance: none;
+    appearance: none;
+    transition: border-color 0.2s;
+}
+
+.gen-select select:hover {
+    border-color: var(--taupe);
+}
+
+.gen-select select:focus {
+    outline: none;
+    border-color: var(--accent-text);
+}
+
+.gen-select__icon {
+    position: absolute;
+    top: 50%;
+    right: 1rem;
+    width: 1rem;
+    height: 1rem;
+    transform: translateY(-50%);
+    pointer-events: none;
+}
+
+.gen-form__submit {
+    padding: 1.1rem 1.5rem;
+    font-size: 0.95rem;
+}
+
+/* ---------- Result ---------- */
+.result {
+    min-height: 32rem;
+    background: var(--surface);
+    border: var(--border);
+    border-radius: var(--radius-card);
+}
+
+.result__empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 32rem;
+    padding: 2rem;
+    text-align: center;
+}
+
+.result__empty[hidden] {
+    display: none;
+}
+
+.result__icon {
+    display: grid;
+    place-items: center;
+    width: 3.6rem;
+    height: 3.6rem;
+    margin-bottom: 1.1rem;
+    background: var(--blush);
+    border-radius: 50%;
+    color: var(--accent-text);
+}
+
+.result__icon .icon {
+    width: 1.5rem;
+    height: 1.5rem;
+}
+
+.result__empty-title {
+    margin-bottom: 0.5rem;
+    font-size: 2rem;
+}
+
+.result__empty-text {
+    margin: 0;
+    color: var(--umber);
+    font-size: 0.85rem;
+}
+
+/* Generated look */
+.look {
+    padding: 2.2rem;
+}
+
+.look[hidden] {
+    display: none;
+}
+
+.look__tag {
+    display: block;
+    margin-bottom: 1rem;
+    color: var(--accent-text);
+    font-size: 0.68rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+}
+
+.look__title {
+    max-width: 14em;
+    margin-bottom: 1rem;
+    font-size: clamp(2rem, 3vw, 2.7rem);
+    line-height: 1.1;
+}
+
+.look__text {
+    max-width: 36rem;
+    margin-bottom: 1.8rem;
+    color: var(--umber);
+    font-size: 0.9rem;
+    line-height: 1.75;
+}
+
+.look__items {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr));
+    gap: 1rem;
+    margin-bottom: 2rem;
+}
+
+.piece-card__link {
+    display: block;
+    color: var(--charcoal);
+}
+
+.piece-card__link:hover {
+    color: var(--charcoal);
+}
+
+.piece-card__photo {
+    display: block;
+    aspect-ratio: 1;
+    margin-bottom: 0.8rem;
+    border-radius: var(--radius-small);
+}
+
+.piece-card__name {
+    display: block;
+    font-size: 0.8rem;
+    font-weight: 600;
+    line-height: 1.3;
+}
+
+.piece-card__cat {
+    display: block;
+    margin-top: 0.25rem;
+    color: var(--accent-text);
+    font-size: 0.66rem;
+}
+
+.look__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.7rem 0.8rem;
+}
+
+.look__actions .btn {
+    padding: 1.05rem 1.4rem;
+    font-size: 0.92rem;
+}
+
+.look__planner {
+    margin-left: 0.8rem;
+}
+
+.look__note {
+    min-height: 1.2rem;
+    margin: 1rem 0 0;
+    color: var(--umber);
+    font-size: 0.78rem;
+}
+
+.look__note.is-success {
+    color: var(--success);
+    font-weight: 500;
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 1100px) {
+    .gen {
+        grid-template-columns: 1fr;
+    }
+
+    .result,
+    .result__empty {
+        min-height: 20rem;
+    }
+}
+
+@media (max-width: 560px) {
+    .look {
+        padding: 1.4rem 1.2rem;
+    }
+
+    .look__actions .btn {
+        width: 100%;
+    }
+
+    .look__planner {
+        margin-left: 0;
+    }
+}

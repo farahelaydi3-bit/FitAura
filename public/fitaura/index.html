@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>FITAURA | Wear more of what feels like you</title>
+    <meta name="description"
+        content="FITAURA turns the clothes you already own into thoughtful, weather-ready outfits, personalized to your life and your style.">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Inter:wght@400;500;600&display=swap"
+        rel="stylesheet">
+
+    <!-- Order matters: variables > base > components > page -->
+    <link rel="stylesheet" href="assets/css/variables.css">
+    <link rel="stylesheet" href="assets/css/base.css">
+    <link rel="stylesheet" href="assets/css/components.css">
+    <link rel="stylesheet" href="assets/css/pages/landing.css">
+</head>
+
+<body>
+
+    <!-- ===================== NAVBAR ===================== -->
+    <header class="navbar">
+        <div class="container container--wide navbar__inner">
+            <a class="logo" href="index.html" aria-label="FITAURA home">
+                <span class="logo__word">FITAURA</span>
+                <span class="logo__tag">AI Wardrobe</span>
+            </a>
+
+            <button class="navbar__toggle" type="button" aria-expanded="false" aria-controls="site-menu"
+                aria-label="Toggle menu">
+                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"
+                    stroke-linecap="round" aria-hidden="true">
+                    <path d="M4 7h16M4 12h16M4 17h16" />
+                </svg>
+            </button>
+
+            <div class="navbar__menu" id="site-menu">
+                <nav class="navbar__links" aria-label="Primary">
+                    <a href="pages/public/boards.html">The Edit</a>
+                    <a href="#features">Features</a>
+                    <a href="#how-it-works">How it works</a>
+                    <a href="#pricing">Pricing</a>
+                </nav>
+                <div class="navbar__actions">
+                    <a class="navbar__text-link" href="pages/auth/login.html">Log in</a>
+                    <a class="btn btn--primary btn--sm" href="pages/auth/signup.html">Start free</a>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main>
+
+        <!-- ===================== HERO ===================== -->
+        <section class="hero">
+            <div class="container hero__grid">
+                <div class="hero__content">
+                    <span class="eyebrow">Your wardrobe, intelligently styled</span>
+                    <h1 class="hero__title">Wear more of what feels <em class="accent">like you.</em></h1>
+                    <p class="hero__lead">Plan real outfits from the clothes you already own. Browse the public board for ideas, then bring a look back to your own closet.</p>
+
+                    <div class="hero__actions">
+                        <a class="btn btn--primary" href="pages/auth/signup.html">
+                            Start styling free
+                            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"
+                                stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M5 12h14" />
+                                <path d="m12 5 7 7-7 7" />
+                            </svg>
+                        </a>
+                    </div>
+
+                    <div class="hero__proof">
+                        <p style="margin:0">
+                            <strong>Your real closet. Your real week.</strong>
+                            <span>Style starts with what you already own.</span>
+                        </p>
+                    </div>
+                </div>
+
+                <div class="hero__visual">
+                    <div class="photo hero__photo" data-label="Add photo: assets/images/hero/hero-model.jpg">
+                        <img src="assets/images/hero-model.jpg"
+                            alt="Woman wearing a camel coat over an olive knit dress" onerror="this.hidden=true">
+                    </div>
+
+                    <div class="hero__note">
+                        <p class="hero__note-meta">Today · from your closet</p>
+                        <h2 class="hero__note-title">Quiet confidence</h2>
+                        <p class="hero__note-text">3 pieces from your wardrobe</p>
+                    </div>
+
+                    <div class="hero__edit">
+                        <div class="photo hero__edit-thumb" data-label="">
+                            <img src="assets/images/todays-edit.jpg" alt="" onerror="this.hidden=true">
+                        </div>
+                        <div>
+                            <p class="hero__edit-label">Today's edit</p>
+                            <h2 class="hero__edit-title">Smart casual</h2>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================== STRIP ===================== -->
+        <!-- Placeholder names from the design. They suggest press coverage, so replace or remove them before launch. -->
+        <section class="strip" aria-label="Featured in">
+            <ul class="container strip__list">
+                <li class="strip__lead">Made for real wardrobes</li>
+                <li class="strip__name">Your closet</li>
+                <li class="strip__name">Your week</li>
+                <li class="strip__name">The Fitaura Edit</li>
+                <li class="strip__name">Thoughtful style</li>
+            </ul>
+        </section>
+
+        <!-- ===================== PUBLIC EDIT ===================== -->
+        <section class="section edit-preview" id="the-edit">
+            <div class="container">
+                <div class="edit-preview__head">
+                    <div>
+                        <span class="eyebrow">The public side of FITAURA</span>
+                        <h2 class="section-title">Ideas to save.<br><em class="accent">Looks to make your own.</em></h2>
+                        <p>Browse curated boards, discover pieces from featured brands, then bring a look into your own wardrobe.</p>
+                    </div>
+                    <a class="link-arrow" href="pages/public/boards.html">Explore the boards <span aria-hidden="true">↗</span></a>
+                </div>
+                <div class="edit-preview__grid">
+                    <a class="edit-tile edit-tile--large" href="pages/public/boards.html" style="--tile-image:url('assets/images/classic-outfit.jpg')">
+                        <span class="edit-tile__meta">WORKWEAR · 02 LOOKS</span>
+                        <span class="edit-tile__title">A softer kind<br>of workwear</span>
+                    </a>
+                    <a class="edit-tile" href="pages/public/boards.html" style="--tile-image:url('assets/images/relaxed-outfit.jpg')">
+                        <span class="edit-tile__meta">EVERYDAY BOARD · 02 LOOKS</span>
+                        <span class="edit-tile__title">Easy layers</span>
+                    </a>
+                    <a class="edit-tile edit-tile--sponsored" href="pages/public/boards.html" style="--tile-image:url('assets/images/romantic-outfit.jpg')">
+                        <span class="edit-tile__ad">Featured partner</span>
+                        <span class="edit-tile__meta">THE OCCASION EDIT</span>
+                        <span class="edit-tile__title">Dinner, your way</span>
+                    </a>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================== FEATURES ===================== -->
+        <section class="section" id="features">
+            <div class="container">
+                <div class="features__head">
+                    <span class="eyebrow">A more considered way to dress</span>
+                    <h2 class="section-title">Your style, with a little more <em class="accent">clarity.</em></h2>
+                </div>
+
+                <!-- Feature 01 -->
+                <article class="feature">
+                    <div class="photo feature__photo" data-label="Add photo: assets/images/features/closet-rack.jpg">
+                        <img src="assets/images/closet-rack.jpg"
+                            alt="Neutral knitwear and coats hanging on a rail" onerror="this.hidden=true">
+                        <span class="feature__number">01</span>
+                    </div>
+                    <div class="feature__body">
+                        <span class="eyebrow">01 / Digital closet</span>
+                        <h3 class="feature__title">See what you own.<br>Rediscover what you love.</h3>
+                        <p class="feature__text">Build a visual wardrobe that makes every piece easier to find, style,
+                            and wear again.</p>
+                        <ul class="checklist">
+                            <li><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"
+                                    aria-hidden="true">
+                                    <path d="M20 6 9 17l-5-5" />
+                                </svg>Visual categories and filters</li>
+                            <li><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"
+                                    aria-hidden="true">
+                                    <path d="M20 6 9 17l-5-5" />
+                                </svg>Cost-per-wear insights</li>
+                            <li><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"
+                                    aria-hidden="true">
+                                    <path d="M20 6 9 17l-5-5" />
+                                </svg>Seasonal wardrobe edits</li>
+                        </ul>
+                        <a class="link-arrow" href="pages/app/closet.html">
+                            Explore your closet
+                            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"
+                                stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M5 12h14" />
+                                <path d="m12 5 7 7-7 7" />
+                            </svg>
+                        </a>
+                    </div>
+                </article>
+
+                <!-- Features 02 to 04 -->
+                <div class="mini-features">
+                    <article class="mini-feature">
+                        <span class="mini-feature__number">02</span>
+                        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"
+                            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z" />
+                        </svg>
+                        <h3 class="mini-feature__title">Weather-aware styling</h3>
+                        <p class="mini-feature__text">Looks that make sense for the forecast, not just the mood board.
+                        </p>
+                    </article>
+
+                    <article class="mini-feature">
+                        <span class="mini-feature__number">03</span>
+                        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"
+                            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path
+                                d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3L12 3Z" />
+                        </svg>
+                        <h3 class="mini-feature__title">A stylist that knows you</h3>
+                        <p class="mini-feature__text">Ask naturally. Get considered looks built only from pieces you
+                            own.</p>
+                    </article>
+
+                    <article class="mini-feature">
+                        <span class="mini-feature__number">04</span>
+                        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"
+                            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <rect width="18" height="18" x="3" y="4" rx="2" />
+                            <path d="M16 2v4" />
+                            <path d="M8 2v4" />
+                            <path d="M3 10h18" />
+                        </svg>
+                        <h3 class="mini-feature__title">A calmer week ahead</h3>
+                        <p class="mini-feature__text">Plan outfits around meetings, dinners, weather, and everything
+                            between.</p>
+                    </article>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================== HOW IT WORKS ===================== -->
+        <section class="section how on-dark" id="how-it-works">
+            <div class="container how__grid">
+                <div>
+                    <span class="eyebrow">How FITAURA works</span>
+                    <h2 class="section-title how__title">From scattered wardrobe to <em class="accent">effortless
+                            mornings.</em></h2>
+                </div>
+
+                <ol class="steps">
+                    <li class="step">
+                        <span class="step__number">01</span>
+                        <div>
+                            <h3 class="step__title">Add your wardrobe</h3>
+                            <p class="step__text">Photograph pieces or add them manually. Start small and build over
+                                time.</p>
+                        </div>
+                    </li>
+                    <li class="step">
+                        <span class="step__number">02</span>
+                        <div>
+                            <h3 class="step__title">Tell us what feels like you</h3>
+                            <p class="step__text">Choose your style, routines, priorities, and the occasions you dress
+                                for.</p>
+                        </div>
+                    </li>
+                    <li class="step">
+                        <span class="step__number">03</span>
+                        <div>
+                            <h3 class="step__title">Get dressed with confidence</h3>
+                            <p class="step__text">Receive useful, explainable recommendations based on real context.</p>
+                        </div>
+                    </li>
+                </ol>
+            </div>
+        </section>
+
+        <!-- ===================== TESTIMONIAL ===================== -->
+        <!-- Sample testimonial from the design: replace with a real one before launch -->
+        <section class="testimonial" aria-label="Customer story">
+            <div class="photo testimonial__photo" data-label="Add photo: assets/images/features/testimonial-maya.jpg">
+                <img src="assets/images/testimonial.jpg"
+                    alt="Woman in a camel coat leaning against a dark door" onerror="this.hidden=true">
+            </div>
+            <figure class="testimonial__body">
+                <blockquote class="testimonial__quote">“Good style doesn’t start with more clothes. It starts with seeing the clothes you already have.”</blockquote>
+                <figcaption>
+                    <p class="testimonial__name">The Fitaura approach</p>
+                    <p class="testimonial__role">Plan around your real wardrobe and routine.</p>
+                </figcaption>
+            </figure>
+        </section>
+
+        <!-- ===================== PRICING ===================== -->
+        <section class="section" id="pricing">
+            <div class="container">
+                <div class="pricing__head">
+                    <span class="eyebrow">Simple, transparent plans</span>
+                    <h2 class="section-title">Style support that grows <em class="accent">with you.</em></h2>
+                </div>
+
+                <div class="pricing__grid">
+                    <!-- Free -->
+                    <article class="plan">
+                        <p class="plan__label">Free</p>
+                        <p class="plan__price"><span class="plan__amount">$0</span><span class="plan__period">/
+                                forever</span></p>
+                        <p class="plan__desc">Build your closet, explore public boards, and try premium features.</p>
+                        <ul class="checklist">
+                            <li><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"
+                                    aria-hidden="true">
+                                    <path d="M20 6 9 17l-5-5" />
+                                </svg>Up to 40 wardrobe items</li>
+                            <li><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"
+                                    aria-hidden="true">
+                                    <path d="M20 6 9 17l-5-5" />
+                                </svg>3 free tries of each premium feature</li>
+                            <li><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"
+                                    aria-hidden="true">
+                                    <path d="M20 6 9 17l-5-5" />
+                                </svg>Save public looks and browse featured brand pieces</li>
+                        </ul>
+                        <a class="btn btn--outline btn--block" href="pages/auth/signup.html">Start free</a>
+                    </article>
+
+                    <!-- Premium -->
+                    <article class="plan plan--premium">
+                        <p class="plan__label">Most loved</p>
+                        <p class="plan__price"><span class="plan__amount">$12</span><span class="plan__period">/
+                                month</span></p>
+                        <p class="plan__desc">Unlimited, personal styling for your real wardrobe.</p>
+                        <ul class="checklist">
+                            <li><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"
+                                    aria-hidden="true">
+                                    <path d="M20 6 9 17l-5-5" />
+                                </svg>Unlimited wardrobe items</li>
+                            <li><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"
+                                    aria-hidden="true">
+                                    <path d="M20 6 9 17l-5-5" />
+                                </svg>Unlimited premium feature use</li>
+                            <li><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"
+                                    aria-hidden="true">
+                                    <path d="M20 6 9 17l-5-5" />
+                                </svg>Full weekly planning</li>
+                        </ul>
+                        <a class="btn btn--primary btn--block" href="pages/billing/plans.html">Explore Premium</a>
+                        <!-- Remove this note when real payments go live -->
+                        <p class="plan__note">Prototype preview—payment is not enabled.</p>
+                    </article>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================== FAQ ===================== -->
+        <section class="section faq" id="faq">
+            <div class="container faq__grid">
+                <div>
+                    <span class="eyebrow">Common questions</span>
+                    <h2 class="section-title">A few things you may be <em class="accent">wondering.</em></h2>
+                </div>
+
+                <div>
+                    <details class="faq__item" open>
+                        <summary class="faq__question">
+                            Do I need to add my whole wardrobe at once?
+                            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"
+                                stroke-linecap="round" aria-hidden="true">
+                                <path d="M5 12h14" />
+                                <path d="M12 5v14" />
+                            </svg>
+                        </summary>
+                        <p class="faq__answer">Not at all. Start with ten favorite pieces and add more whenever it suits
+                            you.</p>
+                    </details>
+
+                    <details class="faq__item">
+                        <summary class="faq__question">
+                            How does the AI stylist use my data?
+                            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"
+                                stroke-linecap="round" aria-hidden="true">
+                                <path d="M5 12h14" />
+                                <path d="M12 5v14" />
+                            </svg>
+                        </summary>
+                        <p class="faq__answer">The stylist looks only at the pieces in your closet, your style
+                            preferences, the occasion, and the weather in your city. In this prototype, AI responses are
+                            demo content until a live model is connected.</p>
+                    </details>
+
+                    <details class="faq__item">
+                        <summary class="faq__question">
+                            Does FITAURA offer virtual try-on?
+                            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"
+                                stroke-linecap="round" aria-hidden="true">
+                                <path d="M5 12h14" />
+                                <path d="M12 5v14" />
+                            </svg>
+                        </summary>
+                        <p class="faq__answer">No. FITAURA focuses on helping you combine the clothes you already own, so
+                            there is no virtual try-on or image generation.</p>
+                    </details>
+
+                    <details class="faq__item">
+                        <summary class="faq__question">
+                            Can I use FITAURA for free?
+                            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"
+                                stroke-linecap="round" aria-hidden="true">
+                                <path d="M5 12h14" />
+                                <path d="M12 5v14" />
+                            </svg>
+                        </summary>
+                        <p class="faq__answer">Yes. You can build your closet and browse public boards for free. Each premium feature includes three free tries before you choose whether to upgrade.</p>
+                    </details>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ===================== FOOTER ===================== -->
+    <footer class="site-footer">
+        <div class="container site-footer__grid">
+            <div>
+                <div class="site-footer__brand">
+                    <span class="site-footer__word">FITAURA</span>
+                    <span class="site-footer__tag">AI Wardrobe</span>
+                </div>
+                <p class="site-footer__tagline">More from what you already own.</p>
+            </div>
+
+            <nav aria-label="Product">
+                <h3 class="site-footer__heading">Product</h3>
+                <ul>
+                    <li><a href="pages/public/boards.html">The Fitaura Edit</a></li>
+                    <li><a href="#features">Features</a></li>
+                    <li><a href="#pricing">Plans</a></li>
+                    <li><a href="pages/app/closet.html">My digital closet</a></li>
+                </ul>
+            </nav>
+
+            <nav aria-label="Company">
+                <h3 class="site-footer__heading">Company</h3>
+                <ul>
+                    <li><a href="#how-it-works">Our approach</a></li>
+                    <li><a href="#">Privacy</a></li>
+                    <li><a href="#">Terms</a></li>
+                </ul>
+            </nav>
+
+            <nav aria-label="For brands">
+                <h3 class="site-footer__heading">For brands</h3>
+                <ul>
+                    <li><a href="pages/public/boards.html#ad-info">How sponsored boards work</a></li>
+                    <li><a href="pages/admin/dashboard.html">Admin preview</a></li>
+                </ul>
+            </nav>
+
+            <!-- Remove or update this notice when AI and payments are live -->
+            <p class="site-footer__notice">FITAURA is a product prototype. AI responses are demo content and payments are
+                not enabled.</p>
+        </div>
+    </footer>
+
+    <script src="assets/js/main.js"></script>
+</body>
+
+</html>

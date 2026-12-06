@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>My closet | Fitaura</title>
+
+    <script src="../../assets/js/Theme.js"></script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;1,500&family=Inter:wght@400;500;600&display=swap"
+        rel="stylesheet">
+
+    <!-- Load order: variables > base > components > dashboard (app shell) > page -->
+    <link rel="stylesheet" href="../../assets/css/pages/dashboard.css">
+    <link rel="stylesheet" href="../../assets/css/variables.css">
+    <link rel="stylesheet" href="../../assets/css/base.css">
+    <link rel="stylesheet" href="../../assets/css/components.css">
+    <link rel="stylesheet" href="../../assets/css/pages/closet.css">
+</head>
+
+<body>
+
+    <!-- SVG icons -->
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+        <symbol id="icon-home" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"
+            stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 11l9-8 9 8v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1V11z" />
+        </symbol>
+        <symbol id="icon-closet" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"
+            stroke-linecap="round" stroke-linejoin="round">
+            <rect x="4" y="3" width="16" height="18" rx="2" />
+            <path d="M12 3v18M9 11v2M15 11v2" />
+        </symbol>
+        <symbol id="icon-sparkles" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"
+            stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9.9 4.2l1.3 3.5 3.5 1.3-3.5 1.3-1.3 3.5-1.3-3.5-3.5-1.3 3.5-1.3z" />
+            <path d="M17 14l.8 2.2L20 17l-2.2.8L17 20l-.8-2.2L14 17l2.2-.8z" />
+        </symbol>
+        <symbol id="icon-calendar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"
+            stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="5" width="18" height="16" rx="2" />
+            <path d="M3 10h18M8 3v4M16 3v4" />
+        </symbol>
+        <symbol id="icon-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"
+            stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 5v14M5 12h14" />
+        </symbol>
+        <symbol id="icon-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+            stroke-linecap="round" stroke-linejoin="round">
+            <path d="M5 12h14M13 6l6 6-6 6" />
+        </symbol>
+        <symbol id="icon-heart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"
+            stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 20.5s-7.5-4.6-7.5-10A4.3 4.3 0 0 1 12 7.8a4.3 4.3 0 0 1 7.5 2.7c0 5.4-7.5 10-7.5 10z" />
+        </symbol>
+        <symbol id="icon-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"
+            stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="7" />
+            <path d="M20 20l-3.5-3.5" />
+        </symbol>
+        <symbol id="icon-filter" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"
+            stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 7h16M7 12h10M10 17h4" />
+        </symbol>
+        <symbol id="icon-chevron-down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <path d="M6 9l6 6 6-6" />
+        </symbol>
+        <symbol id="icon-camera" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"
+            stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 8h3l1.5-2h7L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z" />
+            <circle cx="12" cy="13" r="3.2" />
+        </symbol>
+        <symbol id="icon-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+            stroke-linecap="round" stroke-linejoin="round">
+            <path d="M6 6l12 12M18 6L6 18" />
+        </symbol>
+        <symbol id="icon-settings" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"
+            stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3" />
+            <path
+                d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z" />
+        </symbol>
+    </svg>
+
+    <div class="app">
+
+        <!-- ================= Sidebar ================= -->
+        <aside class="sidebar">
+            <a href="dashboard.html" class="logo sidebar__logo" aria-label="Fitaura home">
+                <span class="logo__word">FITAURA</span>
+                <span class="logo__tag">AI Wardrobe</span>
+            </a>
+
+            <nav class="sidebar__nav" aria-label="Main">
+                <a href="dashboard.html" class="nav-item">
+                    <svg class="icon" aria-hidden="true">
+                        <use href="#icon-home" />
+                    </svg>
+                    <span>Today</span>
+                </a>
+                <a href="closet.html" class="nav-item is-active" aria-current="page">
+                    <svg class="icon" aria-hidden="true">
+                        <use href="#icon-closet" />
+                    </svg>
+                    <span>My closet</span>
+                </a>
+                <a href="stylist.html" class="nav-item">
+                    <svg class="icon" aria-hidden="true">
+                        <use href="#icon-sparkles" />
+                    </svg>
+                    <span>AI stylist</span>
+                    <span class="nav-item__badge">AI</span>
+                </a>
+                <a href="planner.html" class="nav-item">
+                    <svg class="icon" aria-hidden="true">
+                        <use href="#icon-calendar" />
+                    </svg>
+                    <span>Planner</span>
+                </a>
+                <a href="../public/boards.html" class="nav-item"><span aria-hidden="true">✦</span><span>The Edit</span></a>
+            </nav>
+
+            <div class="sidebar__bottom">
+                <div class="premium">
+                    <svg class="icon premium__icon" aria-hidden="true">
+                        <use href="#icon-sparkles" />
+                    </svg>
+                    <h2 class="premium__title">Style without limits</h2>
+                    <p class="premium__text">Try each premium feature free 3 times.</p>
+                    <a href="../billing/plans.html" class="premium__link">
+                        Explore Premium
+                        <svg class="icon" aria-hidden="true">
+                            <use href="#icon-arrow" />
+                        </svg>
+                    </a>
+                </div>
+
+                <div class="user">
+                    <span class="user__avatar" id="user-avatar" aria-hidden="true">MR</span>
+                    <div class="user__info">
+                        <span class="user__name" id="user-name">Maya Reed</span>
+                        <span class="user__plan">Free plan</span>
+                    </div>
+                    <a href="settings.html" class="user__settings" aria-label="Settings">
+                        <svg class="icon" aria-hidden="true">
+                            <use href="#icon-settings" />
+                        </svg>
+                    </a>
+                </div>
+            </div>
+        </aside>
+
+        <!-- ================= Main ================= -->
+        <main class="main">
+
+            <!-- Page header -->
+            <header class="page-head">
+                <div>
+                    <span class="eyebrow" id="closet-count">84 items · Spring / Summer</span>
+                    <h1 class="page-head__title">Your digital <span class="accent">closet.</span></h1>
+                    <p class="page-head__sub">Everything you own, easier to see and style.</p>
+                </div>
+                <button type="button" class="btn btn--primary" id="add-item-btn" aria-haspopup="dialog">
+                    Add an item
+                    <svg class="icon" aria-hidden="true">
+                        <use href="#icon-plus" />
+                    </svg>
+                </button>
+            </header>
+
+            <!-- Toolbar -->
+            <div class="toolbar">
+                <div class="search">
+                    <svg class="icon search__icon" aria-hidden="true">
+                        <use href="#icon-search" />
+                    </svg>
+                    <label class="visually-hidden" for="search-input">Search your wardrobe</label>
+                    <input class="search__input" type="search" id="search-input" placeholder="Search your wardrobe"
+                        autocomplete="off">
+                </div>
+
+                <button type="button" class="btn btn--outline toolbar__filters" id="filters-btn" aria-expanded="false"
+                    aria-controls="filters-panel">
+                    Filters
+                    <svg class="icon" aria-hidden="true">
+                        <use href="#icon-filter" />
+                    </svg>
+                </button>
+
+                <div class="select">
+                    <label class="visually-hidden" for="sort-select">Sort by</label>
+                    <select class="select__input" id="sort-select">
+                        <option value="recent">Recently added</option>
+                        <option value="most-worn">Most worn</option>
+                        <option value="least-worn">Least worn</option>
+                        <option value="name">Name A to Z</option>
+                    </select>
+                    <svg class="icon select__icon" aria-hidden="true">
+                        <use href="#icon-chevron-down" />
+                    </svg>
+                </div>
+            </div>
+
+            <!-- Filter panel (opens from the Filters button) -->
+            <div class="filters" id="filters-panel" hidden>
+                <div class="filters__group">
+                    <span class="filters__label">Colour</span>
+                    <div class="filters__colors" id="color-filters"></div>
+                </div>
+                <label class="filters__check">
+                    <input type="checkbox" id="saved-only">
+                    <span>Saved items only</span>
+                </label>
+                <button type="button" class="filters__clear" id="clear-filters">Clear filters</button>
+            </div>
+
+            <!-- Category chips -->
+            <div class="chips" id="chips" role="group" aria-label="Category">
+                <button type="button" class="chip is-active" data-category="All" aria-pressed="true">All</button>
+                <button type="button" class="chip" data-category="Tops" aria-pressed="false">Tops</button>
+                <button type="button" class="chip" data-category="Bottoms" aria-pressed="false">Bottoms</button>
+                <button type="button" class="chip" data-category="Knitwear" aria-pressed="false">Knitwear</button>
+                <button type="button" class="chip" data-category="Outerwear" aria-pressed="false">Outerwear</button>
+                <button type="button" class="chip" data-category="Shoes" aria-pressed="false">Shoes</button>
+                <button type="button" class="chip" data-category="Accessories" aria-pressed="false">Accessories</button>
+            </div>
+
+            <!-- Items -->
+            <ul class="closet-grid" id="closet-grid"></ul>
+
+            <div class="empty" id="empty" hidden>
+                <h2 class="empty__title">Nothing matches yet.</h2>
+                <p class="empty__text">Try a different search or clear your filters.</p>
+                <button type="button" class="btn btn--outline" id="empty-reset">Clear filters</button>
+            </div>
+
+            <p class="visually-hidden" id="status" role="status" aria-live="polite"></p>
+
+        </main>
+    </div>
+
+    <!-- Add item dialog -->
+    <dialog class="modal" id="add-modal" aria-labelledby="add-title">
+        <form class="modal__form" id="add-form" novalidate>
+            <div class="modal__head">
+                <h2 class="modal__title" id="add-title">Add a wardrobe item</h2>
+                <button type="button" class="modal__close" id="add-close" aria-label="Close">
+                    <svg class="icon" aria-hidden="true">
+                        <use href="#icon-close" />
+                    </svg>
+                </button>
+            </div>
+
+            <div class="dropzone" id="dropzone">
+                <img class="dropzone__preview" id="dz-preview" alt="" hidden>
+                <div class="dropzone__content">
+                    <svg class="icon dropzone__icon" id="dz-icon" aria-hidden="true">
+                        <use href="#icon-camera" />
+                    </svg>
+                    <p class="dropzone__title" id="dz-title">Add a clear item photo</p>
+                    <p class="dropzone__sub" id="dz-sub">Use a neutral background for the best result.</p>
+                    <input type="file" id="photo-file" accept="image/jpeg,image/png" hidden>
+                    <button type="button" class="btn btn--outline btn--sm" id="photo-pick">Choose photo</button>
+                </div>
+            </div>
+            <p class="modal__photo-error" id="photo-error" role="alert" hidden></p>
+
+            <div class="modal__row">
+                <div class="mfield">
+                    <label for="item-name">Item name</label>
+                    <input type="text" id="item-name" placeholder="e.g. Linen blazer" autocomplete="off" required>
+                    <p class="mfield__error" id="name-error" role="alert" hidden>Please name your item.</p>
+                </div>
+                <div class="mfield">
+                    <label for="item-category">Category</label>
+                    <div class="mselect">
+                        <select id="item-category" required>
+                            <option value="">Select category</option>
+                            <option>Tops</option>
+                            <option>Bottoms</option>
+                            <option>Knitwear</option>
+                            <option>Outerwear</option>
+                            <option>Shoes</option>
+                            <option>Accessories</option>
+                        </select>
+                        <svg class="icon mselect__icon" aria-hidden="true">
+                            <use href="#icon-chevron-down" />
+                        </svg>
+                    </div>
+                    <p class="mfield__error" id="category-error" role="alert" hidden>Please choose a category.</p>
+                </div>
+            </div>
+
+            <div class="modal__actions">
+                <button type="button" class="btn btn--outline" id="add-cancel">Cancel</button>
+                <button type="submit" class="btn btn--primary">Add to closet</button>
+            </div>
+        </form>
+    </dialog>
+
+    <script src="../../assets/js/wardrobe-data.js"></script>
+    <script src="../../assets/js/closet.js"></script>
+</body>
+
+</html>

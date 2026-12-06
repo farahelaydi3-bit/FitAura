@@ -1,0 +1,391 @@
+/* =====================================================
+   FITAURA: onboarding (step 1, style foundation)
+   Uses tokens from variables.css only.
+   ===================================================== */
+
+/* ---------- Header ---------- */
+.onboarding-header {
+    background: var(--ivory);
+    border-bottom: var(--border);
+}
+
+.onboarding-header__inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 90px;
+}
+
+.onboarding-logo__word {
+    font-size: 0.85rem;
+    font-weight: 600;
+    letter-spacing: 0.2em;
+}
+
+.onboarding-skip {
+    color: var(--umber);
+    font-size: 0.85rem;
+    font-weight: 400;
+}
+
+/* ---------- Page ---------- */
+.onboarding {
+    padding-block: var(--space-4) var(--space-8);
+}
+
+.onboarding__inner {
+    width: min(1140px, 100% - 2.5rem);
+    margin-inline: auto;
+}
+
+/* ---------- Progress ---------- */
+.progress {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    margin-top: var(--space-3);
+}
+
+.progress__label {
+    font-size: 0.8rem;
+    color: var(--umber);
+}
+
+.progress__bar {
+    display: flex;
+    gap: 6px;
+    width: min(312px, 55%);
+}
+
+.progress__seg {
+    flex: 1;
+    height: 3px;
+    background: var(--taupe);
+    opacity: 0.5;
+    border-radius: var(--radius-pill);
+    transition: background-color 0.2s, opacity 0.2s;
+}
+
+.progress__seg.is-done {
+    background: var(--terracotta-action);
+    opacity: 1;
+}
+
+/* ---------- Heading ---------- */
+.onboarding__head {
+    margin: var(--space-6) 0 var(--space-6);
+    text-align: center;
+}
+
+.onboarding__head .eyebrow {
+    margin-bottom: 1.2rem;
+    font-size: 0.7rem;
+    letter-spacing: 0.2em;
+}
+
+.onboarding__title {
+    margin-bottom: 1rem;
+    font-size: clamp(2.4rem, 5.5vw, 4.4rem);
+    line-height: 1.05;
+}
+
+.onboarding__sub {
+    margin: 0;
+    color: var(--umber);
+    font-size: 0.95rem;
+}
+
+/* ---------- Style cards ---------- */
+.style-grid {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 1rem;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    min-width: 0;
+}
+
+.style-card {
+    position: relative;
+    display: block;
+    cursor: pointer;
+}
+
+/* Real checkbox stays for keyboard + screen readers */
+.style-card__input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+}
+
+.style-card__box {
+    display: block;
+    overflow: hidden;
+    background: var(--surface);
+    border: 1px solid transparent;
+    border-radius: var(--radius-card);
+    box-shadow: var(--shadow-soft);
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.style-card:hover .style-card__box {
+    border-color: var(--taupe);
+}
+
+.style-card__photo {
+    display: block;
+    aspect-ratio: 7 / 10;
+}
+
+.style-card__foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1rem 0.9rem;
+    font-size: 0.85rem;
+    font-weight: 500;
+}
+
+.style-card__check {
+    width: 1.05rem;
+    height: 1.05rem;
+    color: var(--accent-text);
+    opacity: 0;
+    transform: scale(0.7);
+    transition: opacity 0.2s, transform 0.2s;
+}
+
+/* Selected state */
+.style-card__input:checked+.style-card__box {
+    border-color: var(--terracotta);
+    box-shadow: 0 0 0 1px var(--terracotta), var(--shadow-soft);
+}
+
+.style-card__input:checked+.style-card__box .style-card__check {
+    opacity: 1;
+    transform: scale(1);
+}
+
+.style-card__input:focus-visible+.style-card__box {
+    outline: 2px solid var(--accent-text);
+    outline-offset: 3px;
+}
+
+/* ---------- Actions ---------- */
+.onboarding__actions {
+    display: flex;
+    justify-content: center;
+    margin-top: var(--space-6);
+}
+
+.onboarding__actions .btn {
+    min-width: 152px;
+}
+
+.btn:disabled {
+    background: var(--taupe);
+    color: var(--white);
+    cursor: not-allowed;
+    opacity: 0.6;
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 1000px) {
+    .style-grid {
+        grid-template-columns: repeat(3, 1fr);
+    }
+}
+
+@media (max-width: 560px) {
+    .style-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .progress__bar {
+        width: 50%;
+    }
+}
+
+/* =====================================================
+   Step 2: occasion pills
+   ===================================================== */
+.pill-group {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.75rem;
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 0;
+    border: 0;
+    min-width: 0;
+}
+
+.pill {
+    position: relative;
+    display: inline-block;
+    cursor: pointer;
+}
+
+.pill__input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+}
+
+.pill__label {
+    display: block;
+    padding: 1.15rem 1.65rem;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-pill);
+    font-size: 0.95rem;
+    line-height: 1;
+    color: var(--charcoal);
+    transition: background-color 0.2s, border-color 0.2s, color 0.2s;
+}
+
+.pill:hover .pill__label {
+    border-color: var(--taupe);
+}
+
+.pill__input:checked+.pill__label {
+    background: var(--blush);
+    border-color: var(--terracotta);
+    color: var(--accent-text);
+}
+
+.pill__input:focus-visible+.pill__label {
+    outline: 2px solid var(--accent-text);
+    outline-offset: 3px;
+}
+
+/* =====================================================
+   Step 3: city card
+   ===================================================== */
+.city-card {
+    display: flex;
+    align-items: flex-start;
+    gap: 1.5rem;
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 2.1rem 2rem;
+    background: var(--surface);
+    border: var(--border);
+    border-radius: var(--radius-card);
+}
+
+.city-card__icon {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 3.6rem;
+    height: 3.6rem;
+    margin-top: 1.1rem;
+    background: var(--blush);
+    border-radius: 50%;
+    color: var(--accent-text);
+}
+
+.city-card__icon .icon {
+    width: 1.6rem;
+    height: 1.6rem;
+}
+
+.city-card__body {
+    flex: 1;
+    min-width: 0;
+}
+
+.city-card__label {
+    display: block;
+    margin-bottom: 0.6rem;
+    font-size: 0.85rem;
+    font-weight: 600;
+}
+
+.city-card__input {
+    width: 100%;
+    padding: 1.05rem 1.1rem;
+    background: var(--surface);
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-small);
+    font: 400 0.95rem/1.2 var(--font-body);
+    color: var(--charcoal);
+    transition: border-color 0.2s;
+}
+
+.city-card__input::placeholder {
+    color: var(--umber-soft);
+}
+
+.city-card__input:hover {
+    border-color: var(--taupe);
+}
+
+.city-card__input:focus {
+    outline: none;
+    border-color: var(--accent-text);
+}
+
+.city-card__input:focus-visible {
+    outline: 2px solid var(--accent-text);
+    outline-offset: 2px;
+}
+
+.city-card__weather {
+    display: flex;
+    align-items: baseline;
+    gap: 0.9rem;
+    margin-top: 1.6rem;
+}
+
+.city-card__temp {
+    font-family: var(--font-heading);
+    font-size: 2rem;
+    font-weight: 500;
+    line-height: 1;
+}
+
+.city-card__note {
+    font-size: 0.75rem;
+    color: var(--umber);
+}
+
+/* Back + primary button sit side by side */
+.onboarding__actions {
+    gap: 0.75rem;
+}
+
+.onboarding__actions .btn--outline {
+    min-width: 0;
+}
+
+@media (max-width: 560px) {
+    .city-card {
+        flex-direction: column;
+        padding: 1.5rem 1.25rem;
+    }
+
+    .city-card__icon {
+        margin-top: 0;
+    }
+
+    .city-card__body {
+        width: 100%;
+    }
+
+    .onboarding__actions {
+        flex-wrap: wrap;
+    }
+}

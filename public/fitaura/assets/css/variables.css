@@ -1,0 +1,99 @@
+/* =====================================================
+   FITAURA: design tokens
+   Every color and font in the project comes from here.
+   Do not write hex values in other CSS files.
+   Light is the default. Dark overrides live at the bottom
+   under [data-theme="dark"] (set by js/theme.js).
+   ===================================================== */
+:root {
+    color-scheme: light;
+
+    /* Colors */
+    --ivory: #FAF8F5;
+    --white: #FFFFFF;
+    /* always white: text on terracotta buttons */
+    --surface: #FFFFFF;
+    /* cards, inputs, panels (flips in dark mode) */
+    --linen: #F2EEE8;
+    --charcoal: #252525;
+    --umber: #6B6259;
+    /* secondary text (AA contrast on ivory) */
+    --umber-soft: #8B8178;
+    /* quiet labels (strip names) */
+    --on-dark-muted: #BDB6AF;
+    /* secondary text on charcoal */
+    --taupe: #B8AA9A;
+    /* borders and dividers, not text */
+    --terracotta: #D97745;
+    /* icons, decoration, large elements */
+    --terracotta-action: #B85C2E;
+    /* button fills (AA with white text) */
+    --terracotta-hover: #9A4A22;
+    /* button hover fill */
+    --accent-text: #B85C2E;
+    /* terracotta used as text or focus color (AA on the page) */
+    --accent-text-hover: #9A4A22;
+    --blush: #F6E3D6;
+    --success: #5F7F5B;
+    --error: #B3392F;
+    --inverse-bg: #252525;
+    /* always-dark chips: avatar, footer, toast */
+    --header-bg: rgba(250, 248, 245, 0.92);
+
+    /* Lines */
+    --line: rgba(184, 170, 154, 0.4);
+    --line-input: rgba(184, 170, 154, 0.55);
+    --line-strong: rgba(184, 170, 154, 0.7);
+
+    /* Fonts */
+    --font-heading: "Cormorant Garamond", Georgia, serif;
+    --font-body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+
+    /* Shape */
+    --radius-card: 14px;
+    --radius-small: 8px;
+    --radius-pill: 999px;
+
+    /* Depth: one soft shadow, plus thin borders */
+    --shadow-soft: 0 8px 24px rgba(37, 37, 37, 0.06);
+    --border: 1px solid var(--line);
+
+    /* Spacing scale (8px grid) */
+    --space-1: 0.5rem;
+    --space-2: 1rem;
+    --space-3: 1.5rem;
+    --space-4: 2rem;
+    --space-6: 3rem;
+    --space-8: 5rem;
+}
+
+/* ---------- Dark theme: warm brown-charcoal ---------- */
+[data-theme="dark"] {
+    color-scheme: dark;
+
+    --ivory: #1A1714;
+    --surface: #24201C;
+    --linen: #2A2521;
+    --charcoal: #F0EBE4;
+    --umber: #B5ABA1;
+    --umber-soft: #9A9087;
+    --taupe: #6B6054;
+    --accent-text: #E8956A;
+    --accent-text-hover: #F3AE88;
+    --blush: #3B2A20;
+    --success: #8DB088;
+    --error: #E5786D;
+    --inverse-bg: #2E2823;
+    --header-bg: rgba(26, 23, 20, 0.92);
+
+    --line: rgba(240, 230, 218, 0.14);
+    --line-input: rgba(240, 230, 218, 0.24);
+    --line-strong: rgba(240, 230, 218, 0.34);
+
+    --shadow-soft: 0 8px 24px rgba(0, 0, 0, 0.35);
+}
+
+/* Soften bright product photos on the dark page */
+[data-theme="dark"] .photo>img {
+    filter: brightness(0.92);
+}

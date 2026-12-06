@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Dressing for real life | Fitaura</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;1,500&family=Inter:wght@400;500;600&display=swap"
+        rel="stylesheet">
+        
+    <link rel="stylesheet" href="../../assets/css/variables.css">
+    <link rel="stylesheet" href="../../assets/css/base.css">
+    <link rel="stylesheet" href="../../assets/css/components.css">
+    <link rel="stylesheet" href="../../assets/css/pages/onboarding.css">
+        <script src="../../assets/js/Theme.js"></script>
+
+</head>
+
+<body>
+
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+        <symbol id="icon-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+            stroke-linecap="round" stroke-linejoin="round">
+            <path d="M5 12h14M13 6l6 6-6 6" />
+        </symbol>
+    </svg>
+
+    <header class="onboarding-header">
+        <div class="container onboarding-header__inner">
+            <a href="../../index.html" class="logo" aria-label="Fitaura home">
+                <span class="logo__word onboarding-logo__word">FITAURA</span>
+                <span class="logo__tag">AI Wardrobe</span>
+            </a>
+            <a href="../app/dashboard.html" class="navbar__text-link onboarding-skip" data-skip>Skip for now</a>
+        </div>
+    </header>
+
+    <main class="onboarding">
+        <div class="onboarding__inner">
+
+            <div class="progress">
+                <span class="progress__label">Step 2 of 3</span>
+                <div class="progress__bar" role="progressbar" aria-valuemin="1" aria-valuemax="3" aria-valuenow="2"
+                    aria-label="Step 2 of 3">
+                    <span class="progress__seg is-done"></span>
+                    <span class="progress__seg is-done"></span>
+                    <span class="progress__seg"></span>
+                </div>
+            </div>
+
+            <div class="onboarding__head">
+                <span class="eyebrow">Dressing for real life</span>
+                <h1 class="onboarding__title">What do you dress for <span class="accent">most?</span></h1>
+                <p class="onboarding__sub">This helps us balance practical and expressive recommendations.</p>
+            </div>
+
+            <fieldset class="pill-group">
+                <legend class="visually-hidden">Choose what you dress for</legend>
+
+                <label class="pill">
+                    <input class="pill__input" type="checkbox" name="occasion" value="work">
+                    <span class="pill__label">Work &amp; meetings</span>
+                </label>
+                <label class="pill">
+                    <input class="pill__input" type="checkbox" name="occasion" value="casual">
+                    <span class="pill__label">Everyday casual</span>
+                </label>
+                <label class="pill">
+                    <input class="pill__input" type="checkbox" name="occasion" value="evenings">
+                    <span class="pill__label">Evenings out</span>
+                </label>
+                <label class="pill">
+                    <input class="pill__input" type="checkbox" name="occasion" value="events">
+                    <span class="pill__label">Events &amp; occasions</span>
+                </label>
+                <label class="pill">
+                    <input class="pill__input" type="checkbox" name="occasion" value="travel">
+                    <span class="pill__label">Travel</span>
+                </label>
+                <label class="pill">
+                    <input class="pill__input" type="checkbox" name="occasion" value="creative">
+                    <span class="pill__label">Creative work</span>
+                </label>
+            </fieldset>
+
+            <div class="onboarding__actions">
+                <a href="onboarding.html" class="btn btn--outline">Back</a>
+                <button type="button" class="btn btn--primary" id="continue-btn" disabled>
+                    Continue
+                    <svg class="icon" aria-hidden="true">
+                        <use href="#icon-arrow" />
+                    </svg>
+                </button>
+            </div>
+
+        </div>
+    </main>
+
+    <script src="../../assets/js/onboarding2.js"></script>
+</body>
+
+</html>
