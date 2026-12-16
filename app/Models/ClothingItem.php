@@ -15,13 +15,25 @@ class ClothingItem extends Model
         'brand',
         'color',
         'image_path',
+        'original_image_path',
         'season',
         'status',
         'is_favorite',
+        'wear_count',
         'notes',
+        'visual_embedding',
+        'visual_model_version',
     ];
 
     protected $casts = [
         'is_favorite' => 'boolean',
+        'wear_count' => 'integer',
+        'visual_embedding' => 'array',
     ];
+
+    public function category()
+    {
+        return $this->belongsTo(Category::class);
+    }
 }
+

@@ -141,10 +141,10 @@
                 </div>
 
                 <div class="user">
-                    <span class="user__avatar" id="user-avatar" aria-hidden="true">MR</span>
+                    <span class="user__avatar" id="user-avatar" aria-hidden="true">--</span>
                     <div class="user__info">
-                        <span class="user__name" id="user-name">Maya Reed</span>
-                        <span class="user__plan">Free plan</span>
+                        <span class="user__name" id="user-name">Loading…</span>
+                        <span class="user__plan" id="user-plan">Free plan</span>
                     </div>
                     <a href="settings.html" class="user__settings" aria-label="Settings">
                         <svg class="icon" aria-hidden="true">
@@ -161,7 +161,7 @@
             <!-- Page header -->
             <header class="page-head">
                 <div>
-                    <span class="eyebrow" id="closet-count">84 items · Spring / Summer</span>
+                    <span class="eyebrow" id="closet-count">Loading your closet…</span>
                     <h1 class="page-head__title">Your digital <span class="accent">closet.</span></h1>
                     <p class="page-head__sub">Everything you own, easier to see and style.</p>
                 </div>
@@ -234,12 +234,12 @@
             <ul class="closet-grid" id="closet-grid"></ul>
 
             <div class="empty" id="empty" hidden>
-                <h2 class="empty__title">Nothing matches yet.</h2>
-                <p class="empty__text">Try a different search or clear your filters.</p>
+                <h2 class="empty__title" id="empty-title">Nothing matches yet.</h2>
+                <p class="empty__text" id="empty-text">Try a different search or clear your filters.</p>
                 <button type="button" class="btn btn--outline" id="empty-reset">Clear filters</button>
             </div>
 
-            <p class="visually-hidden" id="status" role="status" aria-live="polite"></p>
+            <p class="closet-status" id="status" role="status" aria-live="polite"></p>
 
         </main>
     </div>
@@ -263,12 +263,15 @@
                         <use href="#icon-camera" />
                     </svg>
                     <p class="dropzone__title" id="dz-title">Add a clear item photo</p>
-                    <p class="dropzone__sub" id="dz-sub">Use a neutral background for the best result.</p>
-                    <input type="file" id="photo-file" accept="image/jpeg,image/png" hidden>
+                    <p class="dropzone__sub" id="dz-sub">JPG, PNG or WebP · Up to 5MB</p>
+                    <input type="file" id="photo-file" accept="image/jpeg,image/png,image/webp" hidden>
                     <button type="button" class="btn btn--outline btn--sm" id="photo-pick">Choose photo</button>
                 </div>
             </div>
+            <p class="photo-guidance"><strong>Photo tip</strong> Lay or hang one item against a plain, light background. Keep the full item in frame and use even lighting. Background removal uses a shared free AI service; the selected photo is sent to that service, which can be busy or unavailable.</p>
             <p class="modal__photo-error" id="photo-error" role="alert" hidden></p>
+            <p class="photo-progress" id="photo-progress" role="status" aria-live="polite" hidden></p>
+            <div class="photo-toast" id="photo-toast" role="alert" aria-live="assertive" hidden></div>
 
             <div class="modal__row">
                 <div class="mfield">
@@ -296,6 +299,10 @@
                 </div>
             </div>
 
+            <div class="mfield mfield--full">
+                <label for="item-color">Color <span>(optional)</span></label>
+                <input type="text" id="item-color" maxlength="60" placeholder="e.g. Black, Cream, Navy" autocomplete="off">
+            </div>
             <div class="modal__actions">
                 <button type="button" class="btn btn--outline" id="add-cancel">Cancel</button>
                 <button type="submit" class="btn btn--primary">Add to closet</button>
@@ -304,7 +311,7 @@
     </dialog>
 
     <script src="../../assets/js/wardrobe-data.js"></script>
-    <script src="../../assets/js/closet.js"></script>
+    <script src="../../assets/js/closet.js?v=20261216-free-model"></script>
 </body>
 
 </html>

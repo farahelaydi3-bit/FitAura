@@ -22,6 +22,20 @@
         try { return localStorage.getItem(key); } catch (e) { return null; }
     }
 
+    async function loadUserItems() {
+        var response = await fetch('/api/user/clothing-items', {
+            credentials: 'same-origin',
+            headers: { Accept: 'application/json' }
+        });
+        var data = await response.json().catch(function () { return {}; });
+        if (!response.ok) {
+            var error = new Error(data.message || 'Unable to load your closet.');
+            error.status = response.status;
+            throw error;
+        }
+        return data.items || [];
+    }
+
     /* ---------- Sidebar user ---------- */
     (function () {
         var name = read('fitaura:name') || 'Maya Reed';
@@ -116,6 +130,7 @@
     var startSelect = $('start-piece');
 
     function fillStartSelect() {
+        while (startSelect.options.length > 1) startSelect.remove(1);
         W.all().forEach(function (item) {
             var option = document.createElement('option');
             option.value = item.id;
@@ -231,6 +246,18 @@
     });
 
     /* ---------- Init ---------- */
-    fillStartSelect();
-    if (startSelect.value) generate(0); // opened from an item page
+    $('look-note').textContent = 'Loading your closet…';
+    loadUserItems().then(function (items) {
+        W.setServerItems(items);
+        fillStartSelect();
+        $('look-note').textContent = '';
+        if (startSelect.value) generate(0); // opened from an item page
+    }).catch(function (error) {
+        W.setServerItems([]);
+        if (error.status === 401 || error.status === 403) {
+            window.location.assign('/login?next=%2Ffitaura%2Fpages%2Fapp%2Foutfit-generator.html');
+            return;
+        }
+        $('look-note').textContent = error.message;
+    });
 })();

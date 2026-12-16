@@ -161,12 +161,9 @@
                 </div>
 
                 <div class="weather-chip">
-                    <svg class="icon weather-chip__icon" aria-hidden="true">
-                        <use href="#icon-cloud" />
-                    </svg>
                     <div>
-                        <span class="weather-chip__temp">16°C</span>
-                        <span class="weather-chip__note">Light rain · <span id="weather-city">London</span></span>
+                        <span class="weather-chip__temp" id="weather-temp">—</span>
+                        <span class="weather-chip__note" id="weather-city">—</span>
                     </div>
                 </div>
             </header>
@@ -343,6 +340,7 @@
         </main>
     </div>
 
+    <script src="../../assets/js/weather-client.js"></script>
     <script src="../../assets/js/dashboard.js"></script>
 </body>
 

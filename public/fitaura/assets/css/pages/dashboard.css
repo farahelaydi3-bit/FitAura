@@ -236,6 +236,20 @@
     line-height: 1.3;
 }
 
+.weather-chip__details,
+.weather-attribution {
+    display: block;
+    margin-top: 0.25rem;
+    color: var(--umber);
+    font-size: 0.65rem;
+    line-height: 1.35;
+}
+
+.weather-attribution { margin-top: 0.45rem; }
+.weather-attribution a { color: inherit; }
+
+.field__hint { margin: 0.4rem 0 0; color: var(--umber); font-size: 0.78rem; }
+
 /* ---------- Today grid ---------- */
 .today-grid {
     display: grid;

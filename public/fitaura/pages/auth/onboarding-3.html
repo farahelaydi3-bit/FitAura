@@ -70,14 +70,13 @@
                 </span>
 
                 <div class="city-card__body">
-                    <label class="city-card__label" for="city">Your city</label>
-                    <input class="city-card__input" type="text" id="city" name="city" value="London, United Kingdom"
-                        autocomplete="address-level2" placeholder="City, Country">
+                    <label class="city-card__label" for="country">Arab country</label>
+                    <select class="city-card__input" id="country" name="country" required></select>
+                    <p class="field__hint">Weather is based on the selected country's capital.</p>
 
-                    <!-- Static preview. Replace with a weather API call when you have one. -->
                     <div class="city-card__weather" aria-live="polite">
-                        <span class="city-card__temp" id="weather-temp">16°C</span>
-                        <span class="city-card__note" id="weather-note">Light rain expected Thursday</span>
+                        <span class="city-card__temp" id="weather-temp">—</span>
+                        <span class="city-card__note" id="weather-note">Select a country to see the temperature</span>
                     </div>
                 </div>
             </div>
@@ -95,6 +94,8 @@
         </div>
     </main>
 
+    <script src="../../assets/js/weather-client.js"></script>
+    <script src="../../assets/js/onboarding-session.js"></script>
     <script src="../../assets/js/onboarding3.js"></script>
 </body>
 

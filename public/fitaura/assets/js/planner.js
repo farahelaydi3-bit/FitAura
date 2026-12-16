@@ -38,16 +38,7 @@
         LOOKS[look.id] = { title: look.title, tag: look.tag, img: look.img };
     });
 
-    // Index 0 = Monday
-    var WEATHER = [
-        { icon: 'icon-sun', temp: 14 },
-        { icon: 'icon-sun', temp: 15 },
-        { icon: 'icon-cloud', temp: 16 },
-        { icon: 'icon-cloud', temp: 17 },
-        { icon: 'icon-sun', temp: 18 },
-        { icon: 'icon-sun', temp: 19 },
-        { icon: 'icon-sun', temp: 20 }
-    ];
+    var liveForecast = null;
 
     var DAY_SHORT = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
     var DAY_LONG = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
@@ -169,9 +160,9 @@
 
             // Weather strip
             var wx = el('div', 'wx');
+            var forecastDay = liveForecast && liveForecast.daily.find(function (dayInfo) { return dayInfo.date === key; });
             wx.appendChild(el('span', '', DAY_SHORT[i]));
-            wx.appendChild(icon(WEATHER[i].icon));
-            wx.appendChild(el('span', 'wx__temp', WEATHER[i].temp + '\u00B0'));
+            wx.appendChild(el('span', 'wx__temp', forecastDay ? Math.round(forecastDay.temperature_max) + '°' : '—'));
             weatherEl.appendChild(wx);
 
             // Day column
@@ -317,4 +308,11 @@
 
     /* ---------- Init ---------- */
     render();
+
+    if (window.FitauraWeather) {
+        window.FitauraWeather.forecast().then(function (data) {
+            liveForecast = data;
+            render();
+        }).catch(function () { /* Keep the planner usable if the forecast is unavailable. */ });
+    }
 })();

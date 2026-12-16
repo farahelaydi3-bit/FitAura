@@ -1,38 +1,105 @@
-/* =====================================================
-   FITAURA: closet page
-   - renders items from the ITEMS list
-   - search, category chips, colour filter, saved-only, sorting
-   - heart button saves items (kept in localStorage)
-   Replace ITEMS with data from your backend when you have one.
-   ===================================================== */
+/* FITAURA closet page backed by Laravel. */
 (function () {
     'use strict';
 
-    var FAV_KEY = 'fitaura:favourites';
+    var ITEMS = [];
 
-    /* ---------- Data ---------- */
-    // "added" is the order they were added (higher = newer)
-    var ITEMS = window.FitauraWardrobe.base();
-
-    // Items added through the "Add an item" dialog
-    var CUSTOM_KEY = 'fitaura:custom-items';
-    var BASE_COUNT = 84; // total shown in the header before any custom items
-
-    function loadCustom() {
-        try {
-            var saved = JSON.parse(localStorage.getItem(CUSTOM_KEY));
-            return Array.isArray(saved) ? saved : [];
-        } catch (e) { return []; }
+    function cookie(name) {
+        var prefix = name + '=';
+        var entry = document.cookie.split('; ').find(function (part) { return part.indexOf(prefix) === 0; });
+        return entry ? decodeURIComponent(entry.slice(prefix.length)) : '';
     }
 
-    var customItems = loadCustom();
-    customItems.forEach(function (item) { ITEMS.push(item); });
+    async function api(url, options) {
+        options = options || {};
+        var method = options.method || 'GET';
+        var headers = { Accept: 'application/json' };
+        var request = { method: method, credentials: 'same-origin', headers: headers };
 
-    function saveCustom() {
-        try {
-            localStorage.setItem(CUSTOM_KEY, JSON.stringify(customItems));
-            return true;
-        } catch (e) { return false; }
+        if (options.formData) request.body = options.formData;
+        else if (options.body !== undefined) {
+            headers['Content-Type'] = 'application/json';
+            request.body = JSON.stringify(options.body);
+        }
+
+        if (method !== 'GET' && method !== 'HEAD') {
+            await fetch('/sanctum/csrf-cookie', { credentials: 'same-origin' });
+            var xsrf = cookie('XSRF-TOKEN');
+            if (xsrf) headers['X-XSRF-TOKEN'] = xsrf;
+        }
+
+        var response = await fetch(url, request);
+        var data = await response.json().catch(function () { return {}; });
+        if (!response.ok) {
+            var error = new Error(data.message || 'We could not save that change. Please try again.');
+            error.status = response.status;
+            error.data = data;
+            throw error;
+        }
+        return data;
+    }
+
+    var clothingModelClientPromise;
+
+    async function preparePhoto(image, category) {
+        var labels = {
+            Tops: 'upper',
+            Knitwear: 'upper',
+            Outerwear: 'upper',
+            Bottoms: 'lower'
+        };
+        var label = labels[category];
+        if (!label) throw new Error('This free clothing model supports tops, knitwear, outerwear, and bottoms.');
+
+        if (!clothingModelClientPromise) {
+            clothingModelClientPromise = import('https://cdn.jsdelivr.net/npm/@gradio/client@2.8.0/dist/index.min.js')
+                .then(function (module) {
+                    return module.Client.connect('tryonlabs/tryon-cloth-segmentation').then(function (client) {
+                        return { client: client, handleFile: module.handle_file };
+                    });
+                });
+        }
+
+        var tools = await clothingModelClientPromise;
+        var result = await tools.client.predict('/extract_clothes', {
+            input_img: tools.handleFile(image),
+            cls: label
+        });
+        var output = result && result.data && result.data[0];
+        var cutout;
+        if (output instanceof Blob) {
+            cutout = output;
+        } else {
+            var outputUrl = typeof output === 'string' ? output : output && (output.url || output.path);
+            if (!outputUrl) throw new Error('The clothing model did not return an image.');
+            var response = await fetch(outputUrl);
+            if (!response.ok) throw new Error('Could not download the prepared clothing photo.');
+            cutout = await response.blob();
+        }
+        return await frameCatalogPhoto(cutout);
+    }
+
+    async function frameCatalogPhoto(cutout) {
+        var image = await createImageBitmap(cutout);
+        var canvas = document.createElement('canvas');
+        canvas.width = 1024;
+        canvas.height = 1024;
+        var context = canvas.getContext('2d');
+        context.fillStyle = '#f2f2f0';
+        context.fillRect(0, 0, canvas.width, canvas.height);
+        var scale = Math.min(900 / image.width, 900 / image.height);
+        var width = image.width * scale;
+        var height = image.height * scale;
+        context.filter = 'contrast(1.03)';
+        context.drawImage(image, (canvas.width - width) / 2, (canvas.height - height) / 2, width, height);
+        image.close();
+
+        return new Promise(function (resolve, reject) {
+            canvas.toBlob(function (blob) {
+                if (blob) resolve(blob);
+                else reject(new Error('Could not finish the clothing photo.'));
+            }, 'image/jpeg', 0.94);
+        });
     }
 
     /* ---------- Elements ---------- */
@@ -58,26 +125,12 @@
         savedOnly: false
     };
 
-    var favourites = loadFavourites();
-
-    function loadFavourites() {
-        try {
-            var saved = JSON.parse(localStorage.getItem(FAV_KEY));
-            return Array.isArray(saved) ? saved : [];
-        } catch (e) { return []; }
-    }
-
-    function saveFavourites() {
-        try { localStorage.setItem(FAV_KEY, JSON.stringify(favourites)); } catch (e) { }
-    }
-
-    /* ---------- Sidebar user ---------- */
-    (function () {
-        var name = 'Maya Reed';
-        try { name = localStorage.getItem('fitaura:name') || name; } catch (e) { }
+    function renderUser(user) {
+        var name = (user && user.name ? user.name : '').trim() || 'Account';
         $('user-name').textContent = name;
-        $('user-avatar').textContent = name.split(' ').map(function (p) { return p.charAt(0); }).join('').slice(0, 2).toUpperCase();
-    })();
+        $('user-avatar').textContent = name.split(/\s+/).map(function (part) { return part.charAt(0); }).join('').slice(0, 2).toUpperCase();
+        $('user-plan').textContent = user && user.plan_name ? user.plan_name : 'Free plan';
+    }
 
     /* ---------- Filtering + sorting ---------- */
     function visibleItems() {
@@ -86,7 +139,7 @@
         var list = ITEMS.filter(function (item) {
             if (state.category !== 'All' && item.category !== state.category) return false;
             if (state.colors.length && state.colors.indexOf(item.color) === -1) return false;
-            if (state.savedOnly && favourites.indexOf(item.id) === -1) return false;
+            if (state.savedOnly && !item.is_favorite) return false;
             if (q) {
                 var haystack = (item.name + ' ' + item.category + ' ' + (item.color || '')).toLowerCase();
                 if (haystack.indexOf(q) === -1) return false;
@@ -116,7 +169,7 @@
 
     function buildCard(item) {
         var li = el('li', 'piece');
-        var saved = favourites.indexOf(item.id) !== -1;
+        var saved = Boolean(item.is_favorite);
 
         var media = el('div', 'piece__media');
 
@@ -159,6 +212,13 @@
         list.forEach(function (item) { grid.appendChild(buildCard(item)); });
 
         var none = list.length === 0;
+        if (none && ITEMS.length === 0) {
+            $('empty-title').textContent = 'Your closet is empty.';
+            $('empty-text').textContent = 'Add your first clothing item to start building your wardrobe.';
+        } else {
+            $('empty-title').textContent = 'Nothing matches yet.';
+            $('empty-text').textContent = 'Try a different search or clear your filters.';
+        }
         emptyBox.hidden = !none;
         grid.hidden = none;
 
@@ -169,6 +229,7 @@
 
     function renderColorChips() {
         var colors = [];
+        colorBox.innerHTML = '';
         ITEMS.forEach(function (item) {
             if (item.color && colors.indexOf(item.color) === -1) colors.push(item.color);
         });
@@ -253,21 +314,28 @@
     $('clear-filters').addEventListener('click', clearFilters);
     $('empty-reset').addEventListener('click', clearFilters);
 
-    // Heart buttons (one listener for the whole grid)
-    grid.addEventListener('click', function (e) {
+    // Save state for each item belongs to the user's database row.
+    grid.addEventListener('click', async function (e) {
         var btn = e.target.closest('.piece__save');
         if (!btn) return;
 
         var id = btn.getAttribute('data-id');
-        var index = favourites.indexOf(id);
-        if (index === -1) favourites.push(id);
-        else favourites.splice(index, 1);
-        saveFavourites();
-
-        btn.setAttribute('aria-pressed', String(index === -1));
-
-        // If "saved only" is on, an unsaved item should disappear
-        if (state.savedOnly) render();
+        var item = ITEMS.find(function (entry) { return String(entry.id) === String(id); });
+        if (!item) return;
+        var next = !item.is_favorite;
+        btn.disabled = true;
+        try {
+            var result = await api('/api/user/clothing-items/' + encodeURIComponent(id) + '/favorite', {
+                method: 'PUT', body: { is_favorite: next }
+            });
+            item.is_favorite = Boolean(result.is_favorite);
+            btn.setAttribute('aria-pressed', String(item.is_favorite));
+            if (state.savedOnly && !item.is_favorite) render();
+        } catch (error) {
+            statusEl.textContent = error.message;
+        } finally {
+            btn.disabled = false;
+        }
     });
 
     /* ---------- Add item dialog ---------- */
@@ -275,15 +343,21 @@
     var addForm = $('add-form');
     var nameInput = $('item-name');
     var categorySelect = $('item-category');
+    var colorInput = $('item-color');
+    var photoProgress = $('photo-progress');
+    var photoToast = $('photo-toast');
+    var photoToastTimer = null;
     var fileInput = $('photo-file');
     var dropzone = $('dropzone');
     var preview = $('dz-preview');
     var photoError = $('photo-error');
-    var pickedPhoto = null; // resized data URL
+    var pickedPhoto = null; // Original photo is retained with the clothing cutout.
+    var processedPhoto = null;
     var MAX_BYTES = 5 * 1024 * 1024;
+    var submitButton = addForm.querySelector('[type="submit"]');
 
     function updateCount() {
-        $('closet-count').textContent = (BASE_COUNT + customItems.length) + ' items \u00B7 Spring / Summer';
+        $('closet-count').textContent = ITEMS.length + (ITEMS.length === 1 ? ' item' : ' items');
     }
 
     function setFieldError(input, errorId, show) {
@@ -298,16 +372,33 @@
         photoError.hidden = !message;
     }
 
+    function showPhotoToast(message) {
+        window.clearTimeout(photoToastTimer);
+        photoToast.textContent = message || '';
+        photoToast.hidden = !message;
+        if (message) {
+            photoToastTimer = window.setTimeout(function () {
+                photoToast.hidden = true;
+            }, 7000);
+        }
+    }
+
     function resetPhoto() {
+        var source = preview.getAttribute('src') || '';
+        if (source.indexOf('blob:') === 0) URL.revokeObjectURL(source);
         pickedPhoto = null;
+        processedPhoto = null;
         fileInput.value = '';
         preview.hidden = true;
         preview.removeAttribute('src');
         dropzone.classList.remove('has-photo');
         $('dz-title').textContent = 'Add a clear item photo';
-        $('dz-sub').textContent = 'Use a neutral background for the best result.';
+        $('dz-sub').textContent = 'JPG, PNG or WebP · Up to 5MB';
         $('photo-pick').textContent = 'Choose photo';
         showPhotoError('');
+        showPhotoToast('');
+        photoProgress.hidden = true;
+        photoProgress.textContent = '';
     }
 
     function resetForm() {
@@ -330,47 +421,33 @@
         $('add-item-btn').focus();
     }
 
-    // Resize so the photo fits in localStorage
+    // Keep the original upload intact so future AI processing has the best source.
     function processPhoto(file) {
         showPhotoError('');
+        showPhotoToast('');
 
-        if (['image/jpeg', 'image/png'].indexOf(file.type) === -1) {
-            showPhotoError('Please choose a JPG or PNG image.');
+        if (['image/jpeg', 'image/png', 'image/webp'].indexOf(file.type) === -1) {
+            resetPhoto();
+            showPhotoError('Please choose a JPG, PNG, or WebP image.');
             return;
         }
         if (file.size > MAX_BYTES) {
+            resetPhoto();
             showPhotoError('That file is over 5MB. Please choose a smaller one.');
             return;
         }
 
-        var reader = new FileReader();
-        reader.onload = function () {
-            var img = new Image();
-            img.onload = function () {
-                var max = 800;
-                var scale = Math.min(1, max / Math.max(img.width, img.height));
-                var canvas = document.createElement('canvas');
-                canvas.width = Math.round(img.width * scale);
-                canvas.height = Math.round(img.height * scale);
-                var ctx = canvas.getContext('2d');
-                ctx.fillStyle = '#fff';
-                ctx.fillRect(0, 0, canvas.width, canvas.height);
-                ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-
-                pickedPhoto = canvas.toDataURL('image/jpeg', 0.82);
-                preview.src = pickedPhoto;
-                preview.hidden = false;
-                dropzone.classList.add('has-photo');
-                $('dz-title').textContent = file.name;
-                $('dz-sub').textContent = 'Looking good. You can swap it any time.';
-                $('photo-pick').textContent = 'Change photo';
-            };
-            img.onerror = function () { showPhotoError('We could not read that image. Please try another.'); };
-            img.src = reader.result;
-        };
-        reader.readAsDataURL(file);
+        resetPhoto();
+        pickedPhoto = file;
+        preview.src = URL.createObjectURL(file);
+        preview.hidden = false;
+        dropzone.classList.add('has-photo');
+        $('dz-title').textContent = file.name;
+        $('dz-sub').textContent = 'Choose the item category, then add it to remove the background.';
+        $('photo-pick').textContent = 'Change photo';
+        photoProgress.hidden = false;
+        photoProgress.textContent = 'A free clothing model will isolate the item when you add it.';
     }
-
     $('add-item-btn').addEventListener('click', openModal);
     $('add-close').addEventListener('click', closeModal);
     $('add-cancel').addEventListener('click', closeModal);
@@ -408,7 +485,7 @@
     nameInput.addEventListener('input', function () { setFieldError(nameInput, 'name-error', false); });
     categorySelect.addEventListener('change', function () { setFieldError(categorySelect, 'category-error', false); });
 
-    addForm.addEventListener('submit', function (e) {
+    addForm.addEventListener('submit', async function (e) {
         e.preventDefault();
 
         var name = nameInput.value.trim();
@@ -421,40 +498,84 @@
 
         if (badName) { nameInput.focus(); return; }
         if (badCategory) { categorySelect.focus(); return; }
-
-        var newest = ITEMS.reduce(function (max, i) { return Math.max(max, i.added); }, 0);
-        var item = {
-            id: 'custom-' + Date.now(),
-            name: name,
-            category: category,
-            color: '',
-            worn: 0,
-            added: newest + 1,
-            isNew: true,
-            img: pickedPhoto || ''
-        };
-
-        ITEMS.push(item);
-        customItems.push(item);
-
-        if (!saveCustom()) {
-            // Storage full: keep the item for this session without the photo
-            item.img = '';
-            saveCustom();
+        if (!pickedPhoto) {
+            showPhotoError('Please choose a photo for this item.');
+            $('photo-pick').focus();
+            return;
         }
 
-        updateCount();
-        closeModal();
-
-        // Show the new item first
-        sortSelect.value = 'recent';
-        state.sort = 'recent';
-        clearFilters();
-        statusEl.textContent = name + ' was added to your closet.';
+        var body = new FormData();
+        body.append('name', name);
+        body.append('category', category);
+        if (colorInput.value.trim()) body.append('color', colorInput.value.trim());
+        body.append('image', pickedPhoto, pickedPhoto.name || 'closet-item.jpg');
+        submitButton.disabled = true;
+        submitButton.textContent = 'Saving item…';
+        showPhotoError('');
+        try {
+            processedPhoto = null;
+            var supportedCategory = ['Tops', 'Knitwear', 'Outerwear', 'Bottoms'].indexOf(category) !== -1;
+            var photoFallbackNote = supportedCategory
+                ? 'The free image model is busy. The original photo was saved.'
+                : 'Free cutouts currently support tops, knitwear, outerwear, and bottoms. The original photo was saved.';
+            if (supportedCategory) {
+                submitButton.textContent = 'Preparing photo…';
+                photoProgress.hidden = false;
+                photoProgress.textContent = 'Removing the background and isolating the clothing item…';
+                try {
+                    processedPhoto = await preparePhoto(pickedPhoto, category);
+                    var oldPreview = preview.getAttribute('src') || '';
+                    if (oldPreview.indexOf('blob:') === 0) URL.revokeObjectURL(oldPreview);
+                    preview.src = URL.createObjectURL(processedPhoto);
+                    $('dz-sub').textContent = 'Clothing cutout ready · Original saved too';
+                } catch (processingError) {
+                    console.warn('Free clothing model unavailable; continuing with the original photo.', processingError);
+                    showPhotoToast('The free image model is busy right now. Your original photo will still be saved.');
+                }
+            }
+            if (processedPhoto) {
+                body.append('processed_image', processedPhoto, processedPhoto.type === 'image/png' ? 'closet-item-clean.png' : 'closet-item-clean.jpg');
+            }
+            photoProgress.hidden = false;
+            photoProgress.textContent = processedPhoto ? 'Photo is ready. Saving your item…' : 'Saving the original photo…';
+            var response = await api('/api/user/clothing-items', { method: 'POST', formData: body });
+            ITEMS.push(response.item);
+            renderColorChips();
+            updateCount();
+            closeModal();
+            sortSelect.value = 'recent';
+            state.sort = 'recent';
+            clearFilters();
+            statusEl.textContent = response.image_processed
+                ? name + ' was saved with its clothing cutout.'
+                : name + ' was added with the original photo. ' + photoFallbackNote;
+        } catch (error) {
+            if (error.status === 401 || error.status === 403) {
+                window.location.assign('/login?next=%2Ffitaura%2Fpages%2Fapp%2Fcloset.html');
+                return;
+            }
+            showPhotoError(error.message);
+        } finally {
+            submitButton.disabled = false;
+            submitButton.textContent = 'Add to closet';
+        }
     });
 
     /* ---------- Init ---------- */
-    renderColorChips();
-    updateCount();
-    render();
+    statusEl.textContent = 'Loading your closet…';
+    Promise.all([api('/api/user/clothing-items'), api('/api/user/profile')]).then(function (results) {
+        ITEMS = results[0].items || [];
+        renderUser(results[1].user || {});
+        window.FitauraWardrobe.setServerItems(ITEMS);
+        renderColorChips();
+        updateCount();
+        render();
+    }).catch(function (error) {
+        if (error.status === 401 || error.status === 403) {
+            window.location.assign('/login?next=%2Ffitaura%2Fpages%2Fapp%2Fcloset.html');
+            return;
+        }
+        statusEl.textContent = error.message;
+        grid.hidden = true;
+    });
 })();

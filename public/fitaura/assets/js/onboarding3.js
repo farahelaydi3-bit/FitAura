@@ -1,37 +1,47 @@
-/* FITAURA: onboarding step 3 (city) */
+/* FITAURA: onboarding step 3 (Arabic country and forecast) */
 (function () {
     'use strict';
 
     var STORAGE_KEY = 'fitaura:city';
     var DONE_KEY = 'fitaura:onboarded';
-    var NEXT_PAGE = '../app/dashboard.html'; // change to your wardrobe page
-
-    var cityInput = document.getElementById('city');
+    var countrySelect = document.getElementById('country');
     var finishBtn = document.getElementById('finish-btn');
+    var selectedLocation = null;
+    var formIsSaving = false;
 
-    // Restore a previously saved city (otherwise keep the default in the HTML)
-    try {
-        var saved = localStorage.getItem(STORAGE_KEY);
-        if (saved) cityInput.value = saved;
-    } catch (e) { }
+    window.FitauraWeather.populateCountrySelect(countrySelect);
 
-    function update() {
-        finishBtn.disabled = cityInput.value.trim() === '';
-    }
+    countrySelect.addEventListener('change', async function () {
+        selectedLocation = window.FitauraWeather.getCountry(countrySelect.value);
+        finishBtn.disabled = !selectedLocation;
+        if (!selectedLocation) return;
 
-    cityInput.addEventListener('input', update);
-    update();
-
-    // Hook for a weather API: call it here when the city changes and update
-    // #weather-temp and #weather-note with the result.
-
-    finishBtn.addEventListener('click', function () {
-        var city = cityInput.value.trim();
-        if (!city) { cityInput.focus(); return; }
+        document.getElementById('weather-note').textContent = 'Loading…';
         try {
-            localStorage.setItem(STORAGE_KEY, city);
-            localStorage.setItem(DONE_KEY, 'true');
+            var forecast = await window.FitauraWeather.forecast(selectedLocation);
+            document.getElementById('weather-temp').textContent = Math.round(forecast.current.temperature) + '°' + forecast.temperature_unit;
+            document.getElementById('weather-note').textContent = selectedLocation.city;
+        } catch (error) {
+            document.getElementById('weather-note').textContent = error.message;
+        }
+    });
+
+    finishBtn.disabled = true;
+    finishBtn.addEventListener('click', async function () {
+        if (!selectedLocation || formIsSaving) { countrySelect.focus(); return; }
+        try {
+            localStorage.setItem(STORAGE_KEY, [selectedLocation.city, selectedLocation.country].join(', '));
         } catch (e) { }
-        window.location.href = NEXT_PAGE;
+
+        formIsSaving = true;
+        finishBtn.disabled = true;
+        try {
+            await window.FitauraOnboarding.finish(selectedLocation);
+            try { localStorage.setItem(DONE_KEY, 'true'); } catch (e) { }
+        } catch (error) {
+            formIsSaving = false;
+            finishBtn.disabled = false;
+            window.FitauraOnboarding.showError(error);
+        }
     });
 })();

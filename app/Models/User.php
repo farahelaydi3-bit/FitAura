@@ -22,6 +22,8 @@ class User extends Authenticatable
         'name',
         'email',
         'email_verified_at',
+        'terms_accepted_at',
+        'onboarding_completed_at',
         'password',
         'avatar_path',
         'city',
@@ -31,6 +33,8 @@ class User extends Authenticatable
         'preferred_styles',
         'preferred_occasions',
         'temperature_unit',
+        'appearance_theme',
+        'notification_preferences',
     ];
 
     /**
@@ -52,9 +56,12 @@ class User extends Authenticatable
     {
         return [
             'email_verified_at' => 'datetime',
+            'terms_accepted_at' => 'datetime',
+            'onboarding_completed_at' => 'datetime',
             'password' => 'hashed',
             'preferred_styles' => 'array',
             'preferred_occasions' => 'array',
+            'notification_preferences' => 'array',
             'latitude' => 'float',
             'longitude' => 'float',
         ];
@@ -63,6 +70,11 @@ class User extends Authenticatable
     public function clothingItem()
     {
         return $this->hasMany(ClothingItem::class);
+    }
+
+    public function stylistConversations()
+    {
+        return $this->hasMany(StylistConversation::class);
     }
 
     public function outfit()
@@ -85,3 +97,5 @@ class User extends Authenticatable
         return $this->hasMany(FeatureUsage::class);
     }
 }
+
+

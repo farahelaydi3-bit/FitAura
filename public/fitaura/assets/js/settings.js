@@ -1,182 +1,108 @@
-/* =====================================================
-   FITAURA: settings
-   - section menu (Profile, Style, Location, Notifications, Account)
-   - every form saves to localStorage and updates the sidebar user
-   - data keys match the onboarding and dashboard pages
-   ===================================================== */
+/* FITAURA account settings backed by Laravel and Sanctum. */
 (function () {
     'use strict';
 
-    var KEYS = {
-        name: 'fitaura:name',
-        email: 'fitaura:email',
-        city: 'fitaura:city',
-        units: 'fitaura:units',
-        styles: 'fitaura:styles',
-        occasions: 'fitaura:occasions',
-        notifications: 'fitaura:notifications'
-    };
+    var $ = function (id) { return document.getElementById(id); };
+    var user = null;
+    var selectedLocation = null;
+    var countrySelect = $('country');
+    var defaultNotifications = { daily: true, weather: true, planning: false, news: false };
 
-    var SIGN_OUT_PAGE = 'index.html';
-    var MAX_PHOTO = 5 * 1024 * 1024;
+    window.FitauraWeather.populateCountrySelect(countrySelect);
 
-    function $(id) { return document.getElementById(id); }
-
-    function get(key) {
-        try { return localStorage.getItem(key); } catch (e) { return null; }
+    function cookie(name) {
+        var prefix = name + '=';
+        var entry = document.cookie.split('; ').find(function (part) { return part.indexOf(prefix) === 0; });
+        return entry ? decodeURIComponent(entry.slice(prefix.length)) : '';
     }
 
-    function set(key, value) {
-        try { localStorage.setItem(key, value); } catch (e) { }
+    async function api(url, options) {
+        options = options || {};
+        var method = options.method || 'GET';
+        var headers = { 'Accept': 'application/json' };
+        var request = { method: method, credentials: 'same-origin', headers: headers };
+
+        if (options.formData) {
+            request.body = options.formData;
+        } else if (options.body !== undefined) {
+            headers['Content-Type'] = 'application/json';
+            request.body = JSON.stringify(options.body);
+        }
+
+        if (method !== 'GET' && method !== 'HEAD') {
+            await fetch('/sanctum/csrf-cookie', { credentials: 'same-origin' });
+            var xsrf = cookie('XSRF-TOKEN');
+            if (xsrf) headers['X-XSRF-TOKEN'] = xsrf;
+        }
+
+        var response = await fetch(url, request);
+        var data = await response.json().catch(function () { return {}; });
+        if (!response.ok) {
+            var error = new Error(data.message || 'We could not save your changes. Please try again.');
+            error.status = response.status;
+            error.data = data;
+            throw error;
+        }
+        return data;
     }
 
-    function getJSON(key, fallback) {
+    function initials(name) {
+        var parts = (name || '').trim().split(/\s+/).filter(Boolean);
+        return parts.length ? (parts[0].charAt(0) + (parts.length > 1 ? parts[parts.length - 1].charAt(0) : '')).toUpperCase() : '?';
+    }
+
+    function syncLocal(userData) {
+        var city = [userData.city, userData.country].filter(Boolean).join(', ');
         try {
-            var v = JSON.parse(localStorage.getItem(key));
-            return v === null || v === undefined ? fallback : v;
-        } catch (e) { return fallback; }
+            localStorage.setItem('fitaura:name', userData.name || '');
+            localStorage.setItem('fitaura:email', userData.email || '');
+            localStorage.setItem('fitaura:styles', JSON.stringify(userData.preferred_styles || []));
+            localStorage.setItem('fitaura:occasions', JSON.stringify(userData.preferred_occasions || []));
+            if (city) localStorage.setItem('fitaura:city', city);
+            else localStorage.removeItem('fitaura:city');
+            localStorage.setItem('fitaura:units', userData.temperature_unit || 'C');
+            localStorage.setItem('fitaura:theme', userData.appearance_theme || 'system');
+            localStorage.setItem('fitaura:notifications', JSON.stringify(userData.notification_preferences || defaultNotifications));
+        } catch (e) { }
     }
 
-    function initials(first, last) {
-        return ((first || '').charAt(0) + (last || '').charAt(0)).toUpperCase() || '?';
-    }
-
-    /* ---------- Sidebar user ---------- */
-    function renderSidebarUser(full) {
-        $('user-name').textContent = full;
-        var parts = full.trim().split(/\s+/);
-        $('user-avatar').textContent = initials(parts[0], parts.length > 1 ? parts[parts.length - 1] : '');
-    }
-
-    /* ---------- Menu / panels ---------- */
-    var menuItems = document.querySelectorAll('.menu__item[data-panel]');
-    var panels = document.querySelectorAll('.panel');
-
-    function showPanel(name) {
-        var found = false;
-        panels.forEach(function (p) {
-            var on = p.id === 'panel-' + name;
-            p.hidden = !on;
-            if (on) found = true;
-        });
-        if (!found) { showPanel('profile'); return; }
-
-        menuItems.forEach(function (b) {
-            var on = b.getAttribute('data-panel') === name;
-            b.classList.toggle('is-active', on);
-            if (on) b.setAttribute('aria-current', 'true');
-            else b.removeAttribute('aria-current');
-        });
-    }
-
-    menuItems.forEach(function (btn) {
-        btn.addEventListener('click', function () {
-            var name = btn.getAttribute('data-panel');
-            showPanel(name);
-            try { history.replaceState(null, '', '#' + name); } catch (e) { }
-        });
-    });
-
-    /* ---------- Saved message ---------- */
-    function flashSaved(form) {
-        var msg = form.querySelector('.saved');
-        if (!msg) return;
-        msg.textContent = 'Changes saved.';
-        clearTimeout(msg._t);
-        msg._t = setTimeout(function () { msg.textContent = ''; }, 2500);
-    }
-
-    /* ---------- Profile ---------- */
-    var firstInput = $('first-name');
-    var lastInput = $('last-name');
-    var emailInput = $('email');
-    var emailError = $('email-error');
-
-    (function loadProfile() {
-        var full = get(KEYS.name) || 'Maya Reed';
-        var parts = full.trim().split(/\s+/);
-        firstInput.value = parts[0] || '';
-        lastInput.value = parts.slice(1).join(' ');
-        emailInput.value = get(KEYS.email) || 'maya@example.com';
-        $('avatar-initials').textContent = initials(parts[0], parts.length > 1 ? parts[parts.length - 1] : '');
-        renderSidebarUser(full);
-    })();
-
-    function updateAvatarInitials() {
-        $('avatar-initials').textContent = initials(firstInput.value.trim(), lastInput.value.trim());
-    }
-    firstInput.addEventListener('input', updateAvatarInitials);
-    lastInput.addEventListener('input', updateAvatarInitials);
-
-    // Photo preview (not stored; add an upload to your backend to keep it)
-    var photoInput = $('photo-input');
-    var photoHint = $('photo-hint');
-    var avatar = $('avatar');
-
-    $('photo-btn').addEventListener('click', function () { photoInput.click(); });
-
-    photoInput.addEventListener('change', function () {
-        var file = photoInput.files && photoInput.files[0];
-        if (!file) return;
-
-        if (['image/jpeg', 'image/png'].indexOf(file.type) === -1) {
-            photoHint.textContent = 'Please choose a JPG or PNG image.';
-            photoHint.classList.add('is-error');
-            photoInput.value = '';
-            return;
-        }
-        if (file.size > MAX_PHOTO) {
-            photoHint.textContent = 'That file is over 5MB. Please choose a smaller one.';
-            photoHint.classList.add('is-error');
-            photoInput.value = '';
-            return;
-        }
-
-        photoHint.textContent = 'JPG or PNG, up to 5MB.';
-        photoHint.classList.remove('is-error');
-
-        var reader = new FileReader();
-        reader.onload = function () {
-            avatar.style.backgroundImage = 'url("' + reader.result + '")';
-            avatar.classList.add('has-photo');
-        };
-        reader.readAsDataURL(file);
-    });
-
-    $('form-profile').addEventListener('submit', function (e) {
-        e.preventDefault();
-
-        var first = firstInput.value.trim();
-        var last = lastInput.value.trim();
-        var email = emailInput.value.trim();
-        var valid = true;
-
-        if (!first) {
-            firstInput.setAttribute('aria-invalid', 'true');
-            firstInput.focus();
-            valid = false;
+    function renderUser(userData) {
+        user = userData;
+        var nameParts = (user.name || '').trim().split(/\s+/).filter(Boolean);
+        $('first-name').value = nameParts.shift() || '';
+        $('last-name').value = nameParts.join(' ');
+        $('email').value = user.email || '';
+        $('avatar-initials').textContent = initials(user.name);
+        $('user-name').textContent = user.name || '';
+        $('user-avatar').textContent = initials(user.name);
+        if (user.avatar_url) {
+            $('avatar').style.backgroundImage = 'url("' + user.avatar_url + '")';
+            $('avatar').classList.add('has-photo');
         } else {
-            firstInput.removeAttribute('aria-invalid');
+            $('avatar').style.backgroundImage = '';
+            $('avatar').classList.remove('has-photo');
         }
 
-        var emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
-        emailInput.setAttribute('aria-invalid', String(!emailOk));
-        emailError.hidden = emailOk;
-        if (!emailOk) {
-            if (valid) emailInput.focus();
-            valid = false;
-        }
+        fillChecks('style', user.preferred_styles || []);
+        fillChecks('occasion', user.preferred_occasions || []);
 
-        if (!valid) return;
+        var theme = user.appearance_theme || 'system';
+        var themeRadio = document.querySelector('input[name="theme"][value="' + theme + '"]');
+        if (themeRadio) themeRadio.checked = true;
+        if (window.FitauraTheme) window.FitauraTheme.set(theme);
 
-        var full = (first + ' ' + last).trim();
-        set(KEYS.name, full);
-        set(KEYS.email, email);
-        renderSidebarUser(full);
-        flashSaved(this);
-    });
+        selectedLocation = window.FitauraWeather.getCountry(user.country);
+        countrySelect.value = selectedLocation ? selectedLocation.code : '';
+        var unit = document.querySelector('input[name="units"][value="' + (user.temperature_unit || 'C') + '"]');
+        if (unit) unit.checked = true;
 
-    /* ---------- Style preferences ---------- */
+        var notifications = Object.assign({}, defaultNotifications, user.notification_preferences || {});
+        document.querySelectorAll('#form-notifications input[type="checkbox"]').forEach(function (input) {
+            input.checked = Boolean(notifications[input.name]);
+        });
+        syncLocal(user);
+    }
+
     function fillChecks(name, values) {
         document.querySelectorAll('input[name="' + name + '"]').forEach(function (input) {
             input.checked = values.indexOf(input.value) !== -1;
@@ -184,127 +110,261 @@
     }
 
     function readChecks(name) {
-        return Array.prototype.filter
-            .call(document.querySelectorAll('input[name="' + name + '"]'), function (i) { return i.checked; })
-            .map(function (i) { return i.value; });
+        return Array.prototype.filter.call(document.querySelectorAll('input[name="' + name + '"]'), function (input) {
+            return input.checked;
+        }).map(function (input) { return input.value; });
     }
 
-    fillChecks('style', getJSON(KEYS.styles, []));
-    fillChecks('occasion', getJSON(KEYS.occasions, []));
+    function flashSaved(form, message) {
+        var status = form.querySelector('.saved');
+        if (!status) return;
+        status.textContent = message || 'Changes saved.';
+        clearTimeout(status._timer);
+        status._timer = setTimeout(function () { status.textContent = ''; }, 3000);
+    }
 
-    $('form-style').addEventListener('submit', function (e) {
-        e.preventDefault();
-        set(KEYS.styles, JSON.stringify(readChecks('style')));
-        set(KEYS.occasions, JSON.stringify(readChecks('occasion')));
-        flashSaved(this);
-    });
+    function showError(form, error) {
+        var status = form.querySelector('.saved');
+        if (status) {
+            status.textContent = error.message;
+            status.style.color = 'var(--error)';
+            clearTimeout(status._timer);
+            status._timer = setTimeout(function () {
+                status.textContent = '';
+                status.style.color = '';
+            }, 5000);
+        } else {
+            window.alert(error.message);
+        }
+    }
 
-    /* ---------- Appearance (applies immediately) ---------- */
-    var themeStatus = $('theme-status');
-    var currentTheme = window.FitauraTheme ? window.FitauraTheme.get() : 'system';
-    var themeRadio = document.querySelector('input[name="theme"][value="' + currentTheme + '"]');
-    if (themeRadio) themeRadio.checked = true;
+    var menuItems = document.querySelectorAll('.menu__item[data-panel]');
+    var panels = document.querySelectorAll('.panel');
 
-    document.querySelectorAll('input[name="theme"]').forEach(function (input) {
-        input.addEventListener('change', function () {
-            if (window.FitauraTheme) window.FitauraTheme.set(input.value);
-            var labels = { light: 'Light', dark: 'Dark', system: 'System' };
-            themeStatus.textContent = labels[input.value] + ' theme applied.';
-            clearTimeout(themeStatus._t);
-            themeStatus._t = setTimeout(function () { themeStatus.textContent = ''; }, 2500);
+    function showPanel(name) {
+        var found = false;
+        panels.forEach(function (panel) {
+            var active = panel.id === 'panel-' + name;
+            panel.hidden = !active;
+            if (active) found = true;
+        });
+        if (!found) { showPanel('profile'); return; }
+        menuItems.forEach(function (button) {
+            var active = button.getAttribute('data-panel') === name;
+            button.classList.toggle('is-active', active);
+            if (active) button.setAttribute('aria-current', 'true');
+            else button.removeAttribute('aria-current');
+        });
+    }
+
+    menuItems.forEach(function (button) {
+        button.addEventListener('click', function () {
+            var name = button.getAttribute('data-panel');
+            showPanel(name);
+            try { history.replaceState(null, '', '#' + name); } catch (e) { }
         });
     });
 
-    /* ---------- Location & weather ---------- */
-    var cityInput = $('city');
-    cityInput.value = get(KEYS.city) || 'London, United Kingdom';
-
-    var units = get(KEYS.units) || 'C';
-    var unitRadio = document.querySelector('input[name="units"][value="' + units + '"]');
-    if (unitRadio) unitRadio.checked = true;
-
-    $('form-location').addEventListener('submit', function (e) {
-        e.preventDefault();
-
-        var city = cityInput.value.trim();
-        if (!city) {
-            cityInput.setAttribute('aria-invalid', 'true');
-            cityInput.focus();
+    var ready = api('/api/user/profile').then(function (result) {
+        renderUser(result.user);
+    }).catch(function (error) {
+        if (error.status === 401 || error.status === 403) {
+            window.location.replace('/login?next=..%2Fapp%2Fsettings.html');
             return;
         }
-        cityInput.removeAttribute('aria-invalid');
-
-        set(KEYS.city, city);
-        var checked = document.querySelector('input[name="units"]:checked');
-        set(KEYS.units, checked ? checked.value : 'C');
-        flashSaved(this);
+        window.alert(error.message);
     });
 
-    /* ---------- Notifications ---------- */
-    var notifDefaults = { daily: true, weather: true, planning: false, news: false };
-    var notif = getJSON(KEYS.notifications, notifDefaults);
+    $('first-name').addEventListener('input', function () {
+        $('avatar-initials').textContent = initials(this.value + ' ' + $('last-name').value);
+    });
+    $('last-name').addEventListener('input', function () {
+        $('avatar-initials').textContent = initials($('first-name').value + ' ' + this.value);
+    });
 
-    document.querySelectorAll('#form-notifications input[type="checkbox"]').forEach(function (input) {
-        if (Object.prototype.hasOwnProperty.call(notif, input.name)) {
-            input.checked = !!notif[input.name];
+    var photoInput = $('photo-input');
+    var photoHint = $('photo-hint');
+    $('photo-btn').addEventListener('click', function () { photoInput.click(); });
+    photoInput.addEventListener('change', async function () {
+        var file = photoInput.files && photoInput.files[0];
+        if (!file) return;
+        if (['image/jpeg', 'image/png'].indexOf(file.type) === -1 || file.size > 5 * 1024 * 1024) {
+            photoHint.textContent = file.size > 5 * 1024 * 1024 ? 'That file is over 5MB. Please choose a smaller one.' : 'Please choose a JPG or PNG image.';
+            photoHint.classList.add('is-error');
+            photoInput.value = '';
+            return;
+        }
+        photoHint.textContent = 'Uploading photo…';
+        photoHint.classList.remove('is-error');
+        try {
+            await ready;
+            var body = new FormData();
+            body.append('photo', file);
+            var result = await api('/api/user/profile/photo', { method: 'POST', formData: body });
+            renderUser(result.user);
+            photoHint.textContent = 'JPG or PNG, up to 5MB.';
+            flashSaved($('form-profile'), 'Photo saved.');
+        } catch (error) {
+            photoHint.textContent = error.message;
+            photoHint.classList.add('is-error');
+        } finally {
+            photoInput.value = '';
         }
     });
 
-    $('form-notifications').addEventListener('submit', function (e) {
-        e.preventDefault();
-        var out = {};
-        this.querySelectorAll('input[type="checkbox"]').forEach(function (input) {
-            out[input.name] = input.checked;
-        });
-        set(KEYS.notifications, JSON.stringify(out));
-        flashSaved(this);
-    });
-
-    /* ---------- Account ---------- */
-    function allFitauraKeys() {
-        var keys = [];
+    $('form-profile').addEventListener('submit', async function (event) {
+        event.preventDefault();
+        await ready;
+        var first = $('first-name').value.trim();
+        var last = $('last-name').value.trim();
+        var emailInput = $('email');
+        var email = emailInput.value.trim();
+        var validEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+        emailInput.setAttribute('aria-invalid', String(!validEmail));
+        $('email-error').hidden = validEmail;
+        if (!first) { $('first-name').focus(); return; }
+        if (!validEmail) { emailInput.focus(); return; }
         try {
-            for (var i = 0; i < localStorage.length; i++) {
-                var k = localStorage.key(i);
-                if (k && k.indexOf('fitaura:') === 0) keys.push(k);
+            var result = await api('/api/user/profile', {
+                method: 'PUT', body: { name: (first + ' ' + last).trim(), email: email }
+            });
+            renderUser(result.user);
+            flashSaved(this);
+        } catch (error) { showError(this, error); }
+    });
+
+    $('form-style').addEventListener('submit', async function (event) {
+        event.preventDefault();
+        await ready;
+        try {
+            var result = await api('/api/user/preferences', {
+                method: 'PUT', body: {
+                    preferred_styles: readChecks('style'),
+                    preferred_occasions: readChecks('occasion')
+                }
+            });
+            renderUser(result.user);
+            flashSaved(this);
+        } catch (error) { showError(this, error); }
+    });
+
+    var themeStatus = $('theme-status');
+    document.querySelectorAll('input[name="theme"]').forEach(function (input) {
+        input.addEventListener('change', async function () {
+            await ready;
+            var previous = user.appearance_theme || 'system';
+            if (window.FitauraTheme) window.FitauraTheme.set(input.value);
+            try {
+                var result = await api('/api/user/appearance', { method: 'PUT', body: { appearance_theme: input.value } });
+                renderUser(result.user);
+                themeStatus.textContent = 'Theme saved.';
+            } catch (error) {
+                var rollback = document.querySelector('input[name="theme"][value="' + previous + '"]');
+                if (rollback) rollback.checked = true;
+                if (window.FitauraTheme) window.FitauraTheme.set(previous);
+                themeStatus.textContent = error.message;
             }
-        } catch (e) { }
-        return keys;
-    }
-
-    $('export-btn').addEventListener('click', function () {
-        var data = {};
-        allFitauraKeys().forEach(function (k) {
-            var raw = get(k);
-            try { data[k] = JSON.parse(raw); } catch (e) { data[k] = raw; }
+            clearTimeout(themeStatus._timer);
+            themeStatus._timer = setTimeout(function () { themeStatus.textContent = ''; }, 3500);
         });
-
-        var blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
-        var url = URL.createObjectURL(blob);
-        var a = document.createElement('a');
-        a.href = url;
-        a.download = 'fitaura-data.json';
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
-        URL.revokeObjectURL(url);
     });
 
-    $('delete-btn').addEventListener('click', function () {
-        var ok = window.confirm('Delete your account? This removes your preferences, plans and saved items from this browser and cannot be undone.');
-        if (!ok) return;
-        allFitauraKeys().forEach(function (k) {
-            try { localStorage.removeItem(k); } catch (e) { }
+    $('form-location').addEventListener('submit', async function (event) {
+        event.preventDefault();
+        await ready;
+        if (!selectedLocation) {
+            countrySelect.focus();
+            $('city-hint').textContent = 'Select an Arab country to view its temperature.';
+            return;
+        }
+        var unit = document.querySelector('input[name="units"]:checked');
+        try {
+            var result = await api('/api/user/location', {
+                method: 'PUT', body: {
+                    city: selectedLocation.city, country: selectedLocation.country,
+                    latitude: selectedLocation.latitude, longitude: selectedLocation.longitude,
+                    temperature_unit: unit ? unit.value : 'C'
+                }
+            });
+            renderUser(result.user);
+            flashSaved(this);
+        } catch (error) { showError(this, error); }
+    });
+
+    countrySelect.addEventListener('change', async function () {
+        selectedLocation = window.FitauraWeather.getCountry(countrySelect.value);
+        if (!selectedLocation) return;
+        await ready;
+        $('city-hint').style.color = '';
+        $('city-hint').textContent = 'Saving country and loading ' + selectedLocation.city + '…';
+        var unit = document.querySelector('input[name="units"]:checked');
+        try {
+            var saved = await api('/api/user/location', {
+                method: 'PUT', body: {
+                    city: selectedLocation.city, country: selectedLocation.country,
+                    latitude: selectedLocation.latitude, longitude: selectedLocation.longitude,
+                    temperature_unit: unit ? unit.value : 'C'
+                }
+            });
+            renderUser(saved.user);
+            flashSaved($('form-location'), 'Country saved.');
+            var forecast = await window.FitauraWeather.forecast(selectedLocation, unit ? unit.value : 'C');
+            $('city-hint').textContent = selectedLocation.city + ' · ' + Math.round(forecast.current.temperature) + '°' + forecast.temperature_unit;
+        } catch (error) {
+            $('city-hint').textContent = error.message;
+            $('city-hint').style.color = 'var(--error)';
+        }
+    });
+
+    $('form-notifications').addEventListener('submit', async function (event) {
+        event.preventDefault();
+        await ready;
+        var preferences = {};
+        this.querySelectorAll('input[type="checkbox"]').forEach(function (input) {
+            preferences[input.name] = input.checked;
         });
-        window.location.href = SIGN_OUT_PAGE;
+        try {
+            var result = await api('/api/user/notifications', {
+                method: 'PUT', body: { notification_preferences: preferences }
+            });
+            renderUser(result.user);
+            flashSaved(this);
+        } catch (error) { showError(this, error); }
     });
 
-    /* ---------- Sign out ---------- */
-    $('sign-out').addEventListener('click', function () {
-        window.location.href = SIGN_OUT_PAGE;
+    $('export-btn').addEventListener('click', async function () {
+        try {
+            await ready;
+            var data = await api('/api/user/export');
+            var blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+            var url = URL.createObjectURL(blob);
+            var link = document.createElement('a');
+            link.href = url;
+            link.download = 'fitaura-account-data.json';
+            document.body.appendChild(link);
+            link.click();
+            link.remove();
+            setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+        } catch (error) { window.alert(error.message); }
     });
 
-    /* ---------- Init ---------- */
+    $('delete-btn').addEventListener('click', async function () {
+        if (!window.confirm('Permanently delete your FITAURA account and its wardrobe data? This cannot be undone.')) return;
+        var password = window.prompt('Enter your password to confirm account deletion:');
+        if (password === null) return;
+        try {
+            await api('/api/user/account', { method: 'DELETE', body: { current_password: password } });
+            window.location.assign('/fitaura/index.html');
+        } catch (error) { window.alert(error.message); }
+    });
+
+    $('sign-out').addEventListener('click', async function () {
+        try {
+            await api('/api/auth/logout', { method: 'POST', body: {} });
+            window.location.assign('/fitaura/index.html');
+        } catch (error) { window.alert(error.message); }
+    });
+
     var start = (window.location.hash || '').replace('#', '') || 'profile';
     showPanel(start);
 })();

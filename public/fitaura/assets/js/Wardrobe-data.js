@@ -12,6 +12,7 @@
     var WORN_KEY = 'fitaura:worn';
     var FAV_KEY = 'fitaura:favourites';
     var LOOKS_KEY = 'fitaura:saved-looks';
+    var serverItems = null;
 
     // "added" is the order they were added (higher = newer)
     var BASE = [
@@ -70,13 +71,16 @@
     }
 
     function all() {
+        if (serverItems !== null) {
+            return clone(serverItems).sort(function (a, b) { return b.added - a.added; });
+        }
         return custom().concat(base()).sort(function (a, b) { return b.added - a.added; });
     }
 
     function find(id) {
         var items = all();
         for (var i = 0; i < items.length; i++) {
-            if (items[i].id === id) return items[i];
+            if (String(items[i].id) === String(id)) return items[i];
         }
         return null;
     }
@@ -121,6 +125,11 @@
         return setJSON(LOOKS_KEY, list);
     }
 
+    function setServerItems(items) {
+        serverItems = Array.isArray(items) ? clone(items) : [];
+        return all();
+    }
+
     window.FitauraWardrobe = {
         base: base,
         custom: custom,
@@ -131,6 +140,7 @@
         favourites: favourites,
         toggleFavourite: toggleFavourite,
         savedLooks: savedLooks,
-        saveLook: saveLook
+        saveLook: saveLook,
+        setServerItems: setServerItems
     };
 })();

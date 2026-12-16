@@ -477,3 +477,75 @@
         font-size: 1.7rem;
     }
 }
+/* Closet pieces and feedback inside personalized stylist replies */
+.msg__outfit {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr));
+    gap: 0.65rem;
+    margin-top: 1rem;
+}
+
+.stylist-piece {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    overflow: hidden;
+    background: var(--surface);
+    border: var(--border);
+    border-radius: var(--radius-card);
+    color: var(--charcoal);
+    text-decoration: none;
+}
+
+.stylist-piece img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 4 / 5;
+    object-fit: cover;
+    background: var(--linen);
+}
+
+.stylist-piece__details {
+    display: grid;
+    gap: 0.25rem;
+    padding: 0.65rem;
+}
+
+.stylist-piece__name {
+    font-size: 0.7rem;
+    font-weight: 600;
+}
+
+.stylist-piece__meta {
+    color: var(--umber);
+    font-size: 0.63rem;
+}
+
+.msg__feedback {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.45rem;
+    margin-top: 0.75rem;
+    color: var(--umber);
+    font-size: 0.68rem;
+}
+
+.feedback-btn {
+    padding: 0.35rem 0.65rem;
+    background: var(--surface);
+    border: 1px solid var(--line-input);
+    border-radius: var(--radius-pill);
+    color: var(--charcoal);
+    font: inherit;
+    cursor: pointer;
+}
+
+.feedback-btn:hover:not(:disabled) {
+    border-color: var(--terracotta);
+}
+
+.feedback-btn:disabled {
+    cursor: wait;
+    opacity: 0.65;
+}

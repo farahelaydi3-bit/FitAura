@@ -20,6 +20,30 @@
         try { return localStorage.getItem(key); } catch (e) { return null; }
     }
 
+    async function api(url, options) {
+        options = options || {};
+        var headers = { Accept: 'application/json' };
+        var method = options.method || 'GET';
+        var request = { method: method, credentials: 'same-origin', headers: headers };
+        if (options.body !== undefined) {
+            headers['Content-Type'] = 'application/json';
+            request.body = JSON.stringify(options.body);
+        }
+        if (method !== 'GET' && method !== 'HEAD') {
+            await fetch('/sanctum/csrf-cookie', { credentials: 'same-origin' });
+            var cookie = document.cookie.split('; ').find(function (part) { return part.indexOf('XSRF-TOKEN=') === 0; });
+            if (cookie) headers['X-XSRF-TOKEN'] = decodeURIComponent(cookie.slice('XSRF-TOKEN='.length));
+        }
+        var response = await fetch(url, request);
+        var data = await response.json().catch(function () { return {}; });
+        if (!response.ok) {
+            var error = new Error(data.message || 'We could not save that change.');
+            error.status = response.status;
+            throw error;
+        }
+        return data;
+    }
+
     /* ---------- Sidebar user ---------- */
     (function () {
         var name = read('fitaura:name') || 'Maya Reed';
@@ -31,14 +55,14 @@
     /* ---------- Find the item ---------- */
     var params = new URLSearchParams(window.location.search);
     var id = params.get('id');
-    var item = id ? W.find(id) : null;
+    var existingItem = id ? W.find(id) : null;
 
-    if (!item) {
+    function showMissing() {
         $('missing').hidden = false;
         document.title = 'Item not found | Fitaura';
-        return;
     }
 
+    function initializeItem(item, isDatabaseItem) {
     /* ---------- Fill the page ---------- */
     function photo(target, src, label, alt) {
         target.setAttribute('data-label', label);
@@ -51,7 +75,7 @@
     }
 
     function render() {
-        item = W.find(id) || item;
+        if (!isDatabaseItem) item = W.find(id) || item;
 
         document.title = item.name + ' | Fitaura';
         $('item-eyebrow').textContent = item.category + (item.color ? ' \u00B7 ' + item.color : '');
@@ -67,11 +91,11 @@
         $('d-material').textContent = item.material || 'Not set';
 
         $('item-badge').hidden = !item.isNew;
-        $('remove-btn').hidden = item.id.indexOf('custom-') !== 0;
+        $('remove-btn').hidden = !(isDatabaseItem || String(item.id).indexOf('custom-') === 0);
         $('style-btn').href = 'outfit-generator.html?item=' + encodeURIComponent(item.id);
         $('pairs-link').href = 'outfit-generator.html?item=' + encodeURIComponent(item.id);
 
-        var saved = W.favourites().indexOf(item.id) !== -1;
+        var saved = isDatabaseItem ? Boolean(item.is_favorite) : W.favourites().indexOf(item.id) !== -1;
         $('save-btn').setAttribute('aria-pressed', String(saved));
         $('save-btn').setAttribute('aria-label', saved ? 'Remove from saved items' : 'Save this item');
     }
@@ -129,21 +153,69 @@
         say._t = setTimeout(function () { statusEl.textContent = ''; }, 2800);
     }
 
-    $('save-btn').addEventListener('click', function () {
-        var nowSaved = W.toggleFavourite(item.id);
-        render();
-        say(nowSaved ? 'Saved to your favourites.' : 'Removed from your favourites.');
+    $('save-btn').addEventListener('click', async function () {
+        var nowSaved;
+        try {
+            if (isDatabaseItem) {
+                nowSaved = !item.is_favorite;
+                var result = await api('/api/user/clothing-items/' + encodeURIComponent(item.id) + '/favorite', {
+                    method: 'PUT', body: { is_favorite: nowSaved }
+                });
+                item.is_favorite = Boolean(result.is_favorite);
+                nowSaved = item.is_favorite;
+            } else {
+                nowSaved = W.toggleFavourite(item.id);
+            }
+            render();
+            say(nowSaved ? 'Saved to your favourites.' : 'Removed from your favourites.');
+        } catch (error) { say(error.message); }
     });
 
-    $('worn-btn').addEventListener('click', function () {
-        W.markWorn(item.id);
-        render();
-        say('Logged. That is ' + item.worn + (item.worn === 1 ? ' wear.' : ' wears.'));
+    $('worn-btn').addEventListener('click', async function () {
+        try {
+            if (isDatabaseItem) {
+                var result = await api('/api/user/clothing-items/' + encodeURIComponent(item.id) + '/worn', { method: 'POST' });
+                item.worn = result.worn;
+            } else {
+                W.markWorn(item.id);
+            }
+            render();
+            say('Logged. That is ' + item.worn + (item.worn === 1 ? ' wear.' : ' wears.'));
+        } catch (error) { say(error.message); }
     });
 
     $('remove-btn').addEventListener('click', function () {
         if (!window.confirm('Remove "' + item.name + '" from your closet? This cannot be undone.')) return;
-        W.removeCustom(item.id);
-        window.location.href = 'closet.html';
+        if (!isDatabaseItem) {
+            W.removeCustom(item.id);
+            window.location.href = 'closet.html';
+            return;
+        }
+        api('/api/user/clothing-items/' + encodeURIComponent(item.id), { method: 'DELETE' })
+            .then(function () { window.location.href = 'closet.html'; })
+            .catch(function (error) { say(error.message); });
     });
+    }
+
+    if (existingItem) {
+        initializeItem(existingItem, false);
+    } else if (id && /^\d+$/.test(id)) {
+        Promise.all([
+            api('/api/user/clothing-items/' + encodeURIComponent(id)),
+            api('/api/user/clothing-items')
+        ])
+            .then(function (results) {
+                W.setServerItems(results[1].items || []);
+                initializeItem(results[0].item, true);
+            })
+            .catch(function (error) {
+                if (error.status === 401 || error.status === 403) {
+                    window.location.assign('/login?next=' + encodeURIComponent(window.location.pathname + window.location.search));
+                    return;
+                }
+                showMissing();
+            });
+    } else {
+        showMissing();
+    }
 })();

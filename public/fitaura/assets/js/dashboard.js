@@ -35,9 +35,22 @@
     $('greeting-text').textContent = greeting;
     $('greeting-name').textContent = firstName + '.';
     $('greeting-city').textContent = city;
-    $('weather-city').textContent = city;
+    $('weather-city').textContent = savedCity ? city : '—';
     $('user-name').textContent = fullName;
     $('user-avatar').textContent = initials;
+
+    if (window.FitauraWeather) {
+        window.FitauraWeather.forecast().then(function (forecast) {
+            $('weather-temp').textContent = Math.round(forecast.current.temperature) + '°' + forecast.temperature_unit;
+            var country = window.FitauraWeather.getCountry(forecast.location.country);
+            var weatherCity = country ? country.city : (forecast.location.city || city);
+            var weatherCountry = country ? country.country : forecast.location.country;
+            $('weather-city').textContent = [weatherCity, weatherCountry].filter(Boolean).join(', ') || city;
+            $('greeting-city').textContent = weatherCity;
+        }).catch(function (error) {
+            $('weather-temp').textContent = '—';
+        });
+    }
 
     /* ---------- Outfit suggestions ---------- */
     var ITEMS = {

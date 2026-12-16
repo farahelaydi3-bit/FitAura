@@ -320,9 +320,10 @@
 
                         <form class="form" id="form-location" novalidate>
                             <div class="field">
-                                <label for="city">Your city</label>
-                                <input type="text" id="city" autocomplete="address-level2" placeholder="City, Country"
-                                    required>
+                                <label for="country">Arab country</label>
+                                <select id="country" required></select>
+                                <p class="field__hint" id="city-hint">Weather is based on the selected country's capital.</p>
+                                <p class="weather-attribution">Weather data by <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open‑Meteo</a></p>
                             </div>
 
                             <fieldset class="group">
@@ -442,7 +443,8 @@
         </main>
     </div>
 
-    <script src="../../assets/js/settings.js    "></script>
+    <script src="../../assets/js/weather-client.js"></script>
+    <script src="../../assets/js/settings.js"></script>
 </body>
 
 </html>
