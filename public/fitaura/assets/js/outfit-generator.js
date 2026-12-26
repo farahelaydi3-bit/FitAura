@@ -87,20 +87,30 @@
         // Which slots this look needs
         var need = {
             Tops: !(cold && opts.vibe === 'relaxed' && opts.occasion !== 'work') || opts.weather === 'rain',
-            Knitwear: cold || opts.vibe === 'relaxed',
-            Bottoms: true,
-            Outerwear: cold || formal,
+            Sweaters: cold || opts.vibe === 'relaxed',
+            Pants: true,
+            Jackets: cold || formal,
             Shoes: true,
             Accessories: opts.weather === 'cold'
         };
 
-        if (opts.weather === 'warm') { need.Knitwear = false; need.Outerwear = false; }
+        if (opts.weather === 'warm') { need.Sweaters = false; need.Jackets = false; }
         if (opts.vibe === 'polished' && opts.occasion !== 'travel') need.Tops = true;
 
         var pinned = opts.pinnedId ? W.find(opts.pinnedId) : null;
         if (pinned) need[pinned.category] = true;
 
-        var order = ['Tops', 'Knitwear', 'Bottoms', 'Outerwear', 'Shoes', 'Accessories'];
+        var abayas = pool(items, 'Abayas');
+        var useAbaya = (pinned && pinned.category === 'Abayas') ||
+            (!pinned && abayas.length && (variant % 2 === 0 || !pool(items, 'Tops').length || !pool(items, 'Pants').length));
+        if (useAbaya) {
+            need.Abayas = true;
+            need.Tops = false;
+            need.Pants = false;
+            need.Sweaters = false;
+        }
+
+        var order = ['Abayas', 'Tops', 'Sweaters', 'Pants', 'Jackets', 'Shoes', 'Accessories'];
         var chosen = [];
 
         order.forEach(function (category) {

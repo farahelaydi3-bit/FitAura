@@ -560,7 +560,8 @@
     inset: 0;
     width: 100%;
     height: 100%;
-    object-fit: cover;
+    object-fit: contain;
+    background: #f2f2f0;
 }
 
 .dropzone__preview[hidden] {
@@ -766,4 +767,78 @@
 
 .photo-toast[hidden] {
     display: none;
+}
+
+.piece__edit { background: transparent; color: var(--umber-soft); border: var(--border); padding: .5rem .8rem; margin-top: .6rem; cursor: pointer; font: inherit; font-size: .8rem; border-radius: .3rem; }
+.piece__edit:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+
+#retry-load[hidden] { display: none; }
+
+/* Visible activity indicator while the catalog photo is being prepared. */
+.dropzone__sub.is-loading::before {
+    content: '';
+    display: inline-block;
+    width: .85em;
+    height: .85em;
+    margin-inline-end: .5em;
+    vertical-align: -.1em;
+    border: 2px solid currentColor;
+    border-inline-end-color: transparent;
+    border-radius: 50%;
+    animation: photo-loading-spin .8s linear infinite;
+}
+
+@keyframes photo-loading-spin {
+    to { transform: rotate(360deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .dropzone__sub.is-loading::before { animation: none; }
+}
+
+/* Keep a clear, blocking loading state above the dialog and its controls. */
+.modal.is-loading { overflow: hidden; }
+.modal__loading {
+    width: min(21rem, calc(100vw - 3rem));
+    max-width: none;
+    margin: auto;
+    padding: 0;
+    border: 0;
+    border-radius: 1rem;
+    background: transparent;
+    color: var(--charcoal);
+    cursor: wait;
+}
+.modal__loading:not([open]) { display: none; }
+.modal__loading::backdrop {
+    background: rgba(25, 25, 25, .55);
+    backdrop-filter: blur(4px);
+}
+.modal__loading-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: .8rem;
+    width: min(100%, 21rem);
+    padding: 2.25rem 1.5rem;
+    border-radius: 1rem;
+    background: var(--surface);
+    color: var(--charcoal);
+    box-shadow: 0 20px 60px rgba(0, 0, 0, .22);
+    text-align: center;
+    outline: none;
+}
+.modal__loading-card strong { font-size: 1.1rem; }
+.modal__loading-card > span:last-child { color: var(--umber-soft); font-size: .9rem; }
+.modal__loading-spinner {
+    width: 3rem;
+    height: 3rem;
+    margin-bottom: .4rem;
+    border: 4px solid var(--taupe);
+    border-top-color: var(--accent-text);
+    border-radius: 50%;
+    animation: photo-loading-spin .8s linear infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+    .modal__loading-spinner { animation: none; }
 }

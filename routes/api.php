@@ -34,6 +34,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/user/clothing-items/prepare', [ClothingItemController::class, 'prepare'])->middleware('throttle:5,1');
     Route::post('/user/clothing-items', [ClothingItemController::class, 'store']);
     Route::get('/user/clothing-items/{clothingItem}', [ClothingItemController::class, 'show']);
+    Route::put('/user/clothing-items/{clothingItem}', [ClothingItemController::class, 'update']);
     Route::put('/user/clothing-items/{clothingItem}/favorite', [ClothingItemController::class, 'favorite']);
     Route::post('/user/clothing-items/{clothingItem}/worn', [ClothingItemController::class, 'worn']);
     Route::delete('/user/clothing-items/{clothingItem}', [ClothingItemController::class, 'destroy']);

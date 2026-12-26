@@ -21,19 +21,19 @@
             material: 'Silk', season: 'Spring / Summer', fit: 'Relaxed', note: 'A quiet, polished base that works tucked or loose.'
         },
         {
-            id: 'straight-leg-denim', name: 'Straight-leg denim', category: 'Bottoms', color: 'Blue', worn: 3, added: 5, img: 'images/item-straight-leg-denim.jpg',
-            material: 'Cotton denim', season: 'All year', fit: 'Straight', note: 'Your everyday anchor. Dresses up with boots, down with knitwear.'
+            id: 'straight-leg-denim', name: 'Straight-leg denim', category: 'Pants', color: 'Blue', worn: 3, added: 5, img: 'images/item-straight-leg-denim.jpg',
+            material: 'Cotton denim', season: 'All year', fit: 'Straight', note: 'Your everyday anchor. Dresses up with boots, down with sweaters.'
         },
         {
             id: 'camel-ankle-boots', name: 'Camel ankle boots', category: 'Shoes', color: 'Brown', worn: 4, added: 4, img: 'images/item-camel-boots.jpg',
             material: 'Leather', season: 'Autumn / Spring', fit: 'True to size', note: 'Warm neutral that grounds almost every look you own.'
         },
         {
-            id: 'soft-grey-cardigan', name: 'Soft grey cardigan', category: 'Knitwear', color: 'Grey', worn: 5, added: 3, img: 'images/item-grey-cardigan.jpg',
+            id: 'soft-grey-cardigan', name: 'Soft grey cardigan', category: 'Sweaters', color: 'Grey', worn: 5, added: 3, img: 'images/item-grey-cardigan.jpg',
             material: 'Wool blend', season: 'Autumn / Winter', fit: 'Relaxed', note: 'The comfortable layer that keeps a look soft.'
         },
         {
-            id: 'chocolate-wool-coat', name: 'Chocolate wool coat', category: 'Outerwear', color: 'Brown', worn: 6, added: 2, img: 'images/item-wool-coat.jpg',
+            id: 'chocolate-wool-coat', name: 'Chocolate wool coat', category: 'Jackets', color: 'Brown', worn: 6, added: 2, img: 'images/item-wool-coat.jpg',
             material: 'Wool', season: 'Autumn / Winter', fit: 'Tailored', note: 'Adds structure and polish to simple outfits.'
         },
         {
@@ -67,7 +67,11 @@
     // Items added through the closet's "Add an item" dialog
     function custom() {
         var list = getJSON(CUSTOM_KEY, []);
-        return Array.isArray(list) ? list : [];
+        return Array.isArray(list) ? list.map(function (item) {
+            var labels = { Bottoms: 'Pants', Knitwear: 'Sweaters', Outerwear: 'Jackets' };
+            item.category = labels[item.category] || item.category;
+            return item;
+        }) : [];
     }
 
     function all() {

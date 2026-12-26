@@ -3,6 +3,12 @@
     'use strict';
 
     var ITEMS = [];
+    var editingId = null;
+    var saving = false;
+    var photoLoading = false;
+    var loadingFocus = null;
+    var photoGeneration = 0;
+    var prepareEnabled = document.getElementById('prepare-photo');
 
     function cookie(name) {
         var prefix = name + '=';
@@ -29,7 +35,9 @@
         }
 
         var response = await fetch(url, request);
-        var data = await response.json().catch(function () { return {}; });
+        var data = await response.json().catch(function () {
+            throw new Error('The server returned an unreadable response. Reload your closet before trying again.');
+        });
         if (!response.ok) {
             var error = new Error(data.message || 'We could not save that change. Please try again.');
             error.status = response.status;
@@ -44,12 +52,12 @@
     async function preparePhoto(image, category) {
         var labels = {
             Tops: 'upper',
-            Knitwear: 'upper',
-            Outerwear: 'upper',
-            Bottoms: 'lower'
+            Sweaters: 'upper',
+            Jackets: 'upper',
+            Pants: 'lower'
         };
         var label = labels[category];
-        if (!label) throw new Error('This free clothing model supports tops, knitwear, outerwear, and bottoms.');
+        if (!label) throw new Error('This free clothing model supports tops, sweaters, jackets, and pants.');
 
         if (!clothingModelClientPromise) {
             clothingModelClientPromise = import('https://cdn.jsdelivr.net/npm/@gradio/client@2.8.0/dist/index.min.js')
@@ -57,6 +65,9 @@
                     return module.Client.connect('tryonlabs/tryon-cloth-segmentation').then(function (client) {
                         return { client: client, handleFile: module.handle_file };
                     });
+                }).catch(function (error) {
+                    clothingModelClientPromise = null;
+                    throw error;
                 });
         }
 
@@ -81,17 +92,83 @@
 
     async function frameCatalogPhoto(cutout) {
         var image = await createImageBitmap(cutout);
+        var source = document.createElement('canvas');
+        source.width = image.width;
+        source.height = image.height;
+        var sourceContext = source.getContext('2d', { willReadFrequently: true });
+        sourceContext.drawImage(image, 0, 0);
+        var pixels = sourceContext.getImageData(0, 0, source.width, source.height).data;
+        var transparentPixels = 0, sampledPixels = 0;
+        for (var alphaIndex = 3; alphaIndex < pixels.length; alphaIndex += 16) {
+            sampledPixels++;
+            if (pixels[alphaIndex] < 245) transparentPixels++;
+        }
+        var hasTransparentBackground = transparentPixels / sampledPixels > 0.005;
+
+        // Crop around the clothing itself so blank space in a model cutout
+        // does not leave the item looking small or off-center in the catalog tile.
+        var borderSamples = [[], [], []];
+        var edgeStep = Math.max(1, Math.floor(Math.min(source.width, source.height) / 100));
+        function sampleBackground(x, y) {
+            var index = (y * source.width + x) * 4;
+            if (pixels[index + 3] < 180) return;
+            borderSamples[0].push(pixels[index]);
+            borderSamples[1].push(pixels[index + 1]);
+            borderSamples[2].push(pixels[index + 2]);
+        }
+        for (var edge = 0; edge < source.width; edge += edgeStep) {
+            sampleBackground(edge, 0);
+            sampleBackground(edge, source.height - 1);
+        }
+        for (var side = 0; side < source.height; side += edgeStep) {
+            sampleBackground(0, side);
+            sampleBackground(source.width - 1, side);
+        }
+        function median(values) {
+            values.sort(function (a, b) { return a - b; });
+            return values.length ? values[Math.floor(values.length / 2)] : 255;
+        }
+        var background = borderSamples.map(median);
+        var minX = source.width, minY = source.height, maxX = -1, maxY = -1;
+        for (var y = 0; y < source.height; y += 2) {
+            for (var x = 0; x < source.width; x += 2) {
+                var index = (y * source.width + x) * 4;
+                if (pixels[index + 3] < 24) continue;
+                if (!hasTransparentBackground) {
+                    var dr = pixels[index] - background[0];
+                    var dg = pixels[index + 1] - background[1];
+                    var db = pixels[index + 2] - background[2];
+                    if (dr * dr + dg * dg + db * db < 28 * 28) continue;
+                }
+                minX = Math.min(minX, x);
+                minY = Math.min(minY, y);
+                maxX = Math.max(maxX, x);
+                maxY = Math.max(maxY, y);
+            }
+        }
+
+        var cropX = 0, cropY = 0, cropWidth = source.width, cropHeight = source.height;
+        if (maxX >= minX && maxY >= minY) {
+            var padX = Math.max(8, Math.round((maxX - minX) * 0.07));
+            var padY = Math.max(8, Math.round((maxY - minY) * 0.07));
+            cropX = Math.max(0, minX - padX);
+            cropY = Math.max(0, minY - padY);
+            cropWidth = Math.min(source.width, maxX + padX + 1) - cropX;
+            cropHeight = Math.min(source.height, maxY + padY + 1) - cropY;
+        }
+
         var canvas = document.createElement('canvas');
         canvas.width = 1024;
         canvas.height = 1024;
         var context = canvas.getContext('2d');
         context.fillStyle = '#f2f2f0';
         context.fillRect(0, 0, canvas.width, canvas.height);
-        var scale = Math.min(900 / image.width, 900 / image.height);
-        var width = image.width * scale;
-        var height = image.height * scale;
-        context.filter = 'contrast(1.03)';
-        context.drawImage(image, (canvas.width - width) / 2, (canvas.height - height) / 2, width, height);
+        var scale = Math.min(860 / cropWidth, 860 / cropHeight);
+        var width = cropWidth * scale;
+        var height = cropHeight * scale;
+        context.filter = 'contrast(1.05) saturate(1.02)';
+        context.drawImage(source, cropX, cropY, cropWidth, cropHeight,
+            (canvas.width - width) / 2, (canvas.height - height) / 2, width, height);
         image.close();
 
         return new Promise(function (resolve, reject) {
@@ -194,7 +271,7 @@
         btn.type = 'button';
         btn.setAttribute('data-id', item.id);
         btn.setAttribute('aria-pressed', String(saved));
-        btn.setAttribute('aria-label', 'Save ' + item.name);
+        btn.setAttribute('aria-label', (saved ? 'Unsave ' : 'Save ') + item.name);
         btn.innerHTML = '<svg class="icon" aria-hidden="true"><use href="#icon-heart"/></svg>';
         media.appendChild(btn);
 
@@ -202,6 +279,11 @@
         li.appendChild(el('span', 'piece__name', item.name));
         li.appendChild(el('span', 'piece__meta', item.category + (item.color ? ' · ' + item.color : '')));
         li.appendChild(el('span', 'piece__worn', 'Worn ' + item.worn + (item.worn === 1 ? ' time' : ' times')));
+        var edit = el('button', 'piece__edit', 'Edit item');
+        edit.type = 'button';
+        edit.setAttribute('data-edit-id', item.id);
+        edit.setAttribute('aria-label', 'Edit ' + item.name);
+        li.appendChild(edit);
         return li;
     }
 
@@ -223,7 +305,7 @@
         grid.hidden = none;
 
         statusEl.textContent = none
-            ? 'No items match your filters.'
+            ? (ITEMS.length ? 'No items match your filters.' : 'Add your first wardrobe item to get started.')
             : list.length + (list.length === 1 ? ' item shown.' : ' items shown.');
     }
 
@@ -239,7 +321,7 @@
             var chip = el('button', 'color-chip', color);
             chip.type = 'button';
             chip.setAttribute('data-color', color);
-            chip.setAttribute('aria-pressed', 'false');
+            chip.setAttribute('aria-pressed', String(state.colors.indexOf(color) !== -1));
             colorBox.appendChild(chip);
         });
     }
@@ -316,6 +398,12 @@
 
     // Save state for each item belongs to the user's database row.
     grid.addEventListener('click', async function (e) {
+        var edit = e.target.closest('[data-edit-id]');
+        if (edit) {
+            var selected = ITEMS.find(function (item) { return String(item.id) === edit.getAttribute('data-edit-id'); });
+            if (selected) openModal(selected);
+            return;
+        }
         var btn = e.target.closest('.piece__save');
         if (!btn) return;
 
@@ -330,6 +418,8 @@
             });
             item.is_favorite = Boolean(result.is_favorite);
             btn.setAttribute('aria-pressed', String(item.is_favorite));
+            btn.setAttribute('aria-label', (item.is_favorite ? 'Unsave ' : 'Save ') + item.name);
+            window.FitauraWardrobe.setServerItems(ITEMS);
             if (state.savedOnly && !item.is_favorite) render();
         } catch (error) {
             statusEl.textContent = error.message;
@@ -353,6 +443,9 @@
     var photoError = $('photo-error');
     var pickedPhoto = null; // Original photo is retained with the clothing cutout.
     var processedPhoto = null;
+    var photoProcessingPromise = null;
+    var processingFile = null;
+    var processingCategory = '';
     var MAX_BYTES = 5 * 1024 * 1024;
     var submitButton = addForm.querySelector('[type="submit"]');
 
@@ -383,11 +476,50 @@
         }
     }
 
+    function showPreview(source) {
+        var old = preview.getAttribute('src') || '';
+        if (old.indexOf('blob:') === 0) URL.revokeObjectURL(old);
+        preview.src = source;
+    }
+
+    function syncModalLoading() {
+        var busy = photoLoading || saving;
+        var overlay = $('modal-loading');
+        var wasBusy = overlay.open;
+        $('modal-loading-message').textContent = photoLoading ? 'Preparing your photo…' : 'Saving your item…';
+        modal.classList.toggle('is-loading', busy);
+        addForm.setAttribute('aria-busy', String(busy));
+        if (busy && !wasBusy) {
+            loadingFocus = document.activeElement;
+            overlay.showModal();
+            $('modal-loading-card').focus();
+        }
+        addForm.inert = busy;
+        if (!busy && wasBusy) {
+            overlay.close();
+            if (modal.open && loadingFocus && addForm.contains(loadingFocus) && !loadingFocus.disabled) {
+                loadingFocus.focus();
+            }
+        }
+    }
+
+    function setPhotoLoading(active) {
+        photoLoading = active;
+        $('dz-sub').classList.toggle('is-loading', active);
+        dropzone.setAttribute('aria-busy', String(active));
+        syncModalLoading();
+    }
+
     function resetPhoto() {
+        setPhotoLoading(false);
         var source = preview.getAttribute('src') || '';
         if (source.indexOf('blob:') === 0) URL.revokeObjectURL(source);
+        photoGeneration++;
         pickedPhoto = null;
         processedPhoto = null;
+        photoProcessingPromise = null;
+        processingFile = null;
+        processingCategory = '';
         fileInput.value = '';
         preview.hidden = true;
         preview.removeAttribute('src');
@@ -408,14 +540,28 @@
         setFieldError(categorySelect, 'category-error', false);
     }
 
-    function openModal() {
+    function openModal(item) {
         resetForm();
+        editingId = item && item.id ? item.id : null;
+        $('add-title').textContent = editingId ? 'Edit wardrobe item' : 'Add a wardrobe item';
+        submitButton.textContent = editingId ? 'Save changes' : 'Add to closet';
+        if (editingId) {
+            nameInput.value = item.name;
+            categorySelect.value = item.category;
+            colorInput.value = item.color || '';
+            if (item.img) { preview.src = item.img; preview.hidden = false; dropzone.classList.add('has-photo'); }
+            $('dz-title').textContent = 'Keep or replace this photo';
+            $('dz-sub').textContent = 'Choose a new photo only if you want to replace the current one.';
+        }
         if (typeof modal.showModal === 'function') modal.showModal();
         else modal.setAttribute('open', '');
         nameInput.focus();
     }
 
     function closeModal() {
+        if (saving || photoLoading) return;
+        setPhotoLoading(false);
+        photoGeneration++;
         if (typeof modal.close === 'function') modal.close();
         else modal.removeAttribute('open');
         $('add-item-btn').focus();
@@ -423,6 +569,7 @@
 
     // Keep the original upload intact so future AI processing has the best source.
     function processPhoto(file) {
+        if (saving || photoLoading) return;
         showPhotoError('');
         showPhotoToast('');
 
@@ -439,16 +586,112 @@
 
         resetPhoto();
         pickedPhoto = file;
-        preview.src = URL.createObjectURL(file);
+        showPreview(URL.createObjectURL(file));
         preview.hidden = false;
         dropzone.classList.add('has-photo');
         $('dz-title').textContent = file.name;
-        $('dz-sub').textContent = 'Choose the item category, then add it to remove the background.';
+        $('dz-sub').textContent = 'Choose a category to prepare a centered catalog photo before saving.';
         $('photo-pick').textContent = 'Change photo';
         photoProgress.hidden = false;
-        photoProgress.textContent = 'A free clothing model will isolate the item when you add it.';
+        photoProgress.textContent = 'Choose a category to prepare the clothing cutout.';
+        startPhotoPreparation();
     }
-    $('add-item-btn').addEventListener('click', openModal);
+
+    function startPhotoPreparation() {
+        if (!pickedPhoto || !categorySelect.value) {
+            setPhotoLoading(false);
+            photoGeneration++;
+            processedPhoto = null;
+            photoProcessingPromise = null;
+            processingFile = null;
+            if (pickedPhoto) showPreview(URL.createObjectURL(pickedPhoto));
+            return Promise.resolve(null);
+        }
+        if (!prepareEnabled.checked) {
+            setPhotoLoading(false);
+            photoGeneration++;
+            processedPhoto = null;
+            photoProcessingPromise = null;
+            processingFile = null;
+            $('dz-sub').textContent = 'The original photo will be saved.';
+            photoProgress.hidden = false;
+            photoProgress.textContent = 'The original photo will be saved without AI processing.';
+            showPreview(URL.createObjectURL(pickedPhoto));
+            return Promise.resolve(null);
+        }
+
+        var file = pickedPhoto;
+        var category = categorySelect.value;
+        var supportedCategory = ['Tops', 'Sweaters', 'Jackets', 'Pants'].indexOf(category) !== -1;
+        if (!supportedCategory) {
+            setPhotoLoading(false);
+            photoGeneration++;
+            showPreview(URL.createObjectURL(file));
+            processedPhoto = null;
+            photoProcessingPromise = null;
+            processingFile = null;
+            processingCategory = '';
+            photoProgress.hidden = false;
+            photoProgress.textContent = 'Free garment cutouts currently support tops, sweaters, jackets, and pants.';
+            $('dz-sub').textContent = 'This category will be saved with the original photo.';
+            return Promise.resolve(null);
+        }
+
+        if (processedPhoto && processingFile === file && processingCategory === category) {
+            return Promise.resolve(processedPhoto);
+        }
+        if (photoProcessingPromise && processingFile === file && processingCategory === category) {
+            return photoProcessingPromise;
+        }
+
+        processedPhoto = null;
+        processingFile = file;
+        processingCategory = category;
+        var existingPreview = preview.getAttribute('src') || '';
+        if (existingPreview.indexOf('blob:') === 0) URL.revokeObjectURL(existingPreview);
+        showPreview(URL.createObjectURL(file));
+        photoProgress.hidden = false;
+        photoProgress.textContent = 'Centering the garment and preparing its catalog background…';
+        $('dz-sub').textContent = 'Preparing a centered clothing photo…';
+
+        setPhotoLoading(true);
+        var generation = ++photoGeneration;
+        var timeout;
+        var deadline = new Promise(function (_, reject) {
+            timeout = window.setTimeout(function () { reject(new Error('Photo processing timed out.')); }, 30000);
+        });
+        var job = Promise.race([preparePhoto(file, category), deadline]).then(function (result) {
+            if (generation !== photoGeneration) return null;
+            setPhotoLoading(false);
+            processedPhoto = result;
+            var oldPreview = preview.getAttribute('src') || '';
+            if (oldPreview.indexOf('blob:') === 0) URL.revokeObjectURL(oldPreview);
+            showPreview(URL.createObjectURL(processedPhoto));
+            $('dz-sub').textContent = 'Centered cutout ready · Original saved too';
+            photoProgress.textContent = 'Review the centered result, then add the item.';
+            return result;
+        }).catch(function (error) {
+            if (generation === photoGeneration) {
+                setPhotoLoading(false);
+                processedPhoto = null;
+                $('dz-sub').textContent = 'AI cutout unavailable; the original will be saved.';
+                photoProgress.textContent = 'The free model may be busy. You can still add the original photo.';
+                console.warn('Free clothing model unavailable; continuing with the original photo.', error);
+            }
+            return null;
+        }).then(function (result) {
+            window.clearTimeout(timeout);
+            if (photoProcessingPromise === job) photoProcessingPromise = null;
+            return result;
+        });
+        photoProcessingPromise = job;
+        return job;
+    }
+
+    $('modal-loading').addEventListener('cancel', function (event) { event.preventDefault(); });
+    $('add-item-btn').addEventListener('click', function () { openModal(); });
+    prepareEnabled.addEventListener('change', startPhotoPreparation);
+    modal.addEventListener('cancel', function (e) { if (saving || photoLoading) e.preventDefault(); else { photoGeneration++; setPhotoLoading(false); } });
     $('add-close').addEventListener('click', closeModal);
     $('add-cancel').addEventListener('click', closeModal);
 
@@ -483,10 +726,14 @@
     });
 
     nameInput.addEventListener('input', function () { setFieldError(nameInput, 'name-error', false); });
-    categorySelect.addEventListener('change', function () { setFieldError(categorySelect, 'category-error', false); });
+    categorySelect.addEventListener('change', function () {
+        setFieldError(categorySelect, 'category-error', false);
+        startPhotoPreparation();
+    });
 
     addForm.addEventListener('submit', async function (e) {
         e.preventDefault();
+        if (saving || photoLoading) return;
 
         var name = nameInput.value.trim();
         var category = categorySelect.value;
@@ -498,7 +745,7 @@
 
         if (badName) { nameInput.focus(); return; }
         if (badCategory) { categorySelect.focus(); return; }
-        if (!pickedPhoto) {
+        if (!pickedPhoto && !editingId) {
             showPhotoError('Please choose a photo for this item.');
             $('photo-pick').focus();
             return;
@@ -508,26 +755,25 @@
         body.append('name', name);
         body.append('category', category);
         if (colorInput.value.trim()) body.append('color', colorInput.value.trim());
-        body.append('image', pickedPhoto, pickedPhoto.name || 'closet-item.jpg');
+        if (pickedPhoto) body.append('image', pickedPhoto, pickedPhoto.name || 'closet-item.jpg');
+        if (editingId) body.append('_method', 'PUT');
+        saving = true;
+        syncModalLoading();
+        addForm.querySelectorAll('input, select, button').forEach(function (node) { node.disabled = true; });
         submitButton.disabled = true;
         submitButton.textContent = 'Saving item…';
         showPhotoError('');
         try {
-            processedPhoto = null;
-            var supportedCategory = ['Tops', 'Knitwear', 'Outerwear', 'Bottoms'].indexOf(category) !== -1;
+            var supportedCategory = ['Tops', 'Sweaters', 'Jackets', 'Pants'].indexOf(category) !== -1;
             var photoFallbackNote = supportedCategory
                 ? 'The free image model is busy. The original photo was saved.'
-                : 'Free cutouts currently support tops, knitwear, outerwear, and bottoms. The original photo was saved.';
-            if (supportedCategory) {
+                : 'Free cutouts currently support tops, sweaters, jackets, and pants. The original photo was saved.';
+            if (pickedPhoto && supportedCategory && prepareEnabled.checked) {
                 submitButton.textContent = 'Preparing photo…';
                 photoProgress.hidden = false;
-                photoProgress.textContent = 'Removing the background and isolating the clothing item…';
+                photoProgress.textContent = 'Finishing the centered catalog photo…';
                 try {
-                    processedPhoto = await preparePhoto(pickedPhoto, category);
-                    var oldPreview = preview.getAttribute('src') || '';
-                    if (oldPreview.indexOf('blob:') === 0) URL.revokeObjectURL(oldPreview);
-                    preview.src = URL.createObjectURL(processedPhoto);
-                    $('dz-sub').textContent = 'Clothing cutout ready · Original saved too';
+                    processedPhoto = await startPhotoPreparation();
                 } catch (processingError) {
                     console.warn('Free clothing model unavailable; continuing with the original photo.', processingError);
                     showPhotoToast('The free image model is busy right now. Your original photo will still be saved.');
@@ -538,15 +784,20 @@
             }
             photoProgress.hidden = false;
             photoProgress.textContent = processedPhoto ? 'Photo is ready. Saving your item…' : 'Saving the original photo…';
-            var response = await api('/api/user/clothing-items', { method: 'POST', formData: body });
-            ITEMS.push(response.item);
+            var response = await api('/api/user/clothing-items' + (editingId ? '/' + encodeURIComponent(editingId) : ''), { method: 'POST', formData: body });
+            if (!response.item || !response.item.id) throw new Error('The server did not confirm the saved item. Reload your closet before trying again.');
+            if (editingId) ITEMS = ITEMS.map(function (item) { return String(item.id) === String(editingId) ? response.item : item; });
+            else ITEMS.push(response.item);
+            window.FitauraWardrobe.setServerItems(ITEMS);
+            saving = false;
+            syncModalLoading();
             renderColorChips();
             updateCount();
             closeModal();
             sortSelect.value = 'recent';
             state.sort = 'recent';
             clearFilters();
-            statusEl.textContent = response.image_processed
+            statusEl.textContent = editingId ? name + ' was updated.' : !prepareEnabled.checked ? name + ' was saved with the original photo.' : response.image_processed
                 ? name + ' was saved with its clothing cutout.'
                 : name + ' was added with the original photo. ' + photoFallbackNote;
         } catch (error) {
@@ -556,12 +807,16 @@
             }
             showPhotoError(error.message);
         } finally {
-            submitButton.disabled = false;
-            submitButton.textContent = 'Add to closet';
+            saving = false;
+            syncModalLoading();
+            addForm.querySelectorAll('input, select, button').forEach(function (node) { node.disabled = false; });
+            submitButton.textContent = editingId ? 'Save changes' : 'Add to closet';
         }
     });
 
     /* ---------- Init ---------- */
+    function loadCloset() {
+    $('retry-load').hidden = true;
     statusEl.textContent = 'Loading your closet…';
     Promise.all([api('/api/user/clothing-items'), api('/api/user/profile')]).then(function (results) {
         ITEMS = results[0].items || [];
@@ -570,6 +825,10 @@
         renderColorChips();
         updateCount();
         render();
+        $('add-item-btn').disabled = false;
+        var editId = new URLSearchParams(window.location.search).get('edit');
+        var editItem = ITEMS.find(function (item) { return String(item.id) === editId; });
+        if (editItem) openModal(editItem);
     }).catch(function (error) {
         if (error.status === 401 || error.status === 403) {
             window.location.assign('/login?next=%2Ffitaura%2Fpages%2Fapp%2Fcloset.html');
@@ -577,5 +836,10 @@
         }
         statusEl.textContent = error.message;
         grid.hidden = true;
+        $('closet-count').textContent = 'Closet unavailable';
+        $('retry-load').hidden = false;
     });
+    }
+    $('retry-load').addEventListener('click', loadCloset);
+    loadCloset();
 })();

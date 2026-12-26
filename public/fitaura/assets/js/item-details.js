@@ -46,7 +46,7 @@
 
     /* ---------- Sidebar user ---------- */
     (function () {
-        var name = read('fitaura:name') || 'Maya Reed';
+        var name = read('fitaura:name') || 'Account';
         $('user-name').textContent = name;
         var parts = name.trim().split(/\s+/);
         $('user-avatar').textContent = (parts[0].charAt(0) + (parts.length > 1 ? parts[parts.length - 1].charAt(0) : '')).toUpperCase();
@@ -80,7 +80,7 @@
         document.title = item.name + ' | Fitaura';
         $('item-eyebrow').textContent = item.category + (item.color ? ' \u00B7 ' + item.color : '');
         $('item-title').textContent = item.name;
-        $('item-note').textContent = item.note || 'Added by you. Mark it as worn to see how often it earns its place.';
+        $('item-note').textContent = item.notes || item.note || 'Added by you. Mark it as worn to see how often it earns its place.';
 
         $('stat-worn').textContent = item.worn + (item.worn === 1 ? ' time' : ' times');
         $('stat-season').textContent = item.season || 'Not set';
@@ -91,6 +91,8 @@
         $('d-material').textContent = item.material || 'Not set';
 
         $('item-badge').hidden = !item.isNew;
+        $('edit-btn').hidden = !isDatabaseItem;
+        $('edit-btn').href = 'closet.html?edit=' + encodeURIComponent(item.id);
         $('remove-btn').hidden = !(isDatabaseItem || String(item.id).indexOf('custom-') === 0);
         $('style-btn').href = 'outfit-generator.html?item=' + encodeURIComponent(item.id);
         $('pairs-link').href = 'outfit-generator.html?item=' + encodeURIComponent(item.id);
@@ -108,7 +110,7 @@
 
     /* ---------- Wear it with ---------- */
     // Pieces from other categories, in the order that builds a look
-    var ORDER = ['Tops', 'Bottoms', 'Knitwear', 'Outerwear', 'Shoes', 'Accessories'];
+    var ORDER = ['Abayas', 'Tops', 'Pants', 'Sweaters', 'Jackets', 'Shoes', 'Accessories'];
 
     function pairings() {
         var picks = [];
@@ -172,6 +174,7 @@
     });
 
     $('worn-btn').addEventListener('click', async function () {
+        $('worn-btn').disabled = true;
         try {
             if (isDatabaseItem) {
                 var result = await api('/api/user/clothing-items/' + encodeURIComponent(item.id) + '/worn', { method: 'POST' });
@@ -182,6 +185,7 @@
             render();
             say('Logged. That is ' + item.worn + (item.worn === 1 ? ' wear.' : ' wears.'));
         } catch (error) { say(error.message); }
+        finally { $('worn-btn').disabled = false; }
     });
 
     $('remove-btn').addEventListener('click', function () {
@@ -197,15 +201,18 @@
     });
     }
 
-    if (existingItem) {
-        initializeItem(existingItem, false);
-    } else if (id && /^\d+$/.test(id)) {
+    if (id && /^\d+$/.test(id)) {
         Promise.all([
             api('/api/user/clothing-items/' + encodeURIComponent(id)),
-            api('/api/user/clothing-items')
+            api('/api/user/clothing-items'),
+            api('/api/user/profile')
         ])
             .then(function (results) {
                 W.setServerItems(results[1].items || []);
+                var user = results[2].user || {};
+                $('user-name').textContent = user.name || 'Account';
+                $('user-avatar').textContent = (user.name || 'A').split(/\s+/).map(function (part) { return part.charAt(0); }).join('').slice(0, 2).toUpperCase();
+                document.querySelector('.user__plan').textContent = user.plan_name || 'Free plan';
                 initializeItem(results[0].item, true);
             })
             .catch(function (error) {
@@ -215,6 +222,8 @@
                 }
                 showMissing();
             });
+    } else if (existingItem) {
+        initializeItem(existingItem, false);
     } else {
         showMissing();
     }

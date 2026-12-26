@@ -6,17 +6,17 @@ use App\Http\Controllers\Controller;
 use App\Models\Category;
 use App\Models\ClothingItem;
 use App\Models\User;
+use App\Support\WardrobeCategories;
 use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 
 class ClothingItemController extends Controller
 {
-    private const CATEGORIES = ['Tops', 'Bottoms', 'Knitwear', 'Outerwear', 'Shoes', 'Accessories'];
-
     private function user(Request $request): User
     {
         $user = $request->user('web');
@@ -30,7 +30,7 @@ class ClothingItemController extends Controller
         return [
             'id' => (string) $item->id,
             'name' => $item->name,
-            'category' => $item->category?->name ?? 'Other',
+            'category' => WardrobeCategories::label($item->category?->name ?? 'Other'),
             'color' => $item->color ?? '',
             'worn' => (int) $item->wear_count,
             'added' => $item->created_at?->timestamp ?? now()->timestamp,
@@ -117,7 +117,7 @@ class ClothingItemController extends Controller
             $providerMessage = $response->json('error.message');
             report(new \RuntimeException(
                 'Gemini clothing image edit failed with HTTP '.$response->status().': '.
-                (is_string($providerMessage) ? \Illuminate\Support\Str::limit($providerMessage, 400) : 'No provider detail returned.')
+                (is_string($providerMessage) ? Str::limit($providerMessage, 400) : 'No provider detail returned.')
             ));
 
             if ($response->status() === 429) {
@@ -168,13 +168,13 @@ class ClothingItemController extends Controller
         $user = $this->user($request);
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:150'],
-            'category' => ['required', Rule::in(self::CATEGORIES)],
+            'category' => ['required', Rule::in(WardrobeCategories::acceptedNames())],
             'color' => ['nullable', 'string', 'max:60'],
             'image' => ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
             'processed_image' => ['nullable', 'image', 'mimes:jpg,jpeg,png', 'max:5120'],
         ]);
 
-        $categoryName = $validated['category'];
+        $categoryName = WardrobeCategories::storageName($validated['category']);
         $category = Category::firstOrCreate(
             ['slug' => Str::slug($categoryName)],
             ['name' => $categoryName]
@@ -182,13 +182,15 @@ class ClothingItemController extends Controller
 
         /** @var UploadedFile $uploadedImage */
         $uploadedImage = $validated['image'];
-        $originalPath = $uploadedImage->store('clothing-items/'.$user->id.'/originals', 'public');
-        $imagePath = $originalPath;
-        $processedUpload = $validated['processed_image'] ?? null;
-        if ($processedUpload instanceof UploadedFile) {
-            $imagePath = $processedUpload->store('clothing-items/'.$user->id.'/processed', 'public');
-        }
+        $originalPath = null;
+        $imagePath = null;
         try {
+            $originalPath = $uploadedImage->store('clothing-items/'.$user->id.'/originals', 'public');
+            $imagePath = $originalPath;
+            $processedUpload = $validated['processed_image'] ?? null;
+            if ($processedUpload instanceof UploadedFile) {
+                $imagePath = $processedUpload->store('clothing-items/'.$user->id.'/processed', 'public');
+            }
             $item = $user->clothingItem()->create([
                 'category_id' => $category->id,
                 'name' => trim($validated['name']),
@@ -197,7 +199,7 @@ class ClothingItemController extends Controller
                 'original_image_path' => $originalPath,
             ]);
         } catch (\Throwable $exception) {
-            Storage::disk('public')->delete(array_unique([$originalPath, $imagePath]));
+            Storage::disk('public')->delete(array_unique(array_filter([$originalPath, $imagePath])));
             throw $exception;
         }
 
@@ -207,6 +209,67 @@ class ClothingItemController extends Controller
             'image_processing_status' => $imagePath !== $originalPath ? 'processed' : 'failed',
             'item' => $this->itemData($item->load('category')),
         ], 201);
+    }
+
+    public function update(Request $request, int $clothingItem)
+    {
+        $user = $this->user($request);
+        $item = $user->clothingItem()->findOrFail($clothingItem);
+        $validated = $request->validate([
+            'name' => ['required', 'string', 'max:150'],
+            'category' => ['required', Rule::in(WardrobeCategories::acceptedNames())],
+            'color' => ['nullable', 'string', 'max:60'],
+            'image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
+            'processed_image' => ['nullable', 'image', 'mimes:jpg,jpeg,png', 'max:5120'],
+        ]);
+        // A prepared image is optional, but must always accompany its original.
+        if ($request->hasFile('processed_image') && ! $request->hasFile('image')) {
+            throw ValidationException::withMessages([
+                'image' => 'The original photo is required when replacing a prepared photo.',
+            ]);
+        }
+        $categoryName = WardrobeCategories::storageName($validated['category']);
+        $category = Category::firstOrCreate(
+            ['slug' => Str::slug($categoryName)],
+            ['name' => $categoryName]
+        );
+        $oldPaths = array_unique(array_filter([$item->image_path, $item->original_image_path]));
+        $newPaths = [];
+        try {
+            $attributes = [
+                'name' => trim($validated['name']),
+                'category_id' => $category->id,
+                'color' => $validated['color'] ?? null,
+            ];
+            if ($request->hasFile('image')) {
+                $original = $validated['image']->store('clothing-items/'.$user->id.'/originals', 'public');
+                $newPaths[] = $original;
+                $image = $original;
+                if ($request->hasFile('processed_image')) {
+                    $image = $validated['processed_image']->store('clothing-items/'.$user->id.'/processed', 'public');
+                    $newPaths[] = $image;
+                }
+                $attributes += [
+                    'image_path' => $image,
+                    'original_image_path' => $original,
+                    'visual_embedding' => null,
+                    'visual_model_version' => null,
+                ];
+            }
+            $item->update($attributes);
+        } catch (\Throwable $exception) {
+            Storage::disk('public')->delete($newPaths);
+            throw $exception;
+        }
+        if ($newPaths) {
+            Storage::disk('public')->delete(array_diff($oldPaths, $newPaths));
+        }
+
+        return response()->json([
+            'message' => 'Item updated.',
+            'image_processed' => $item->image_path !== $item->original_image_path,
+            'item' => $this->itemData($item->load('category')),
+        ]);
     }
 
     public function favorite(Request $request, int $clothingItem)

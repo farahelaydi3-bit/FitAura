@@ -19,7 +19,7 @@
     <link rel="stylesheet" href="../../assets/css/variables.css">
     <link rel="stylesheet" href="../../assets/css/base.css">
     <link rel="stylesheet" href="../../assets/css/components.css">
-    <link rel="stylesheet" href="../../assets/css/pages/closet.css">
+    <link rel="stylesheet" href="../../assets/css/pages/closet.css?v=20261226-loading-dialog-v2">
 </head>
 
 <body>
@@ -165,7 +165,7 @@
                     <h1 class="page-head__title">Your digital <span class="accent">closet.</span></h1>
                     <p class="page-head__sub">Everything you own, easier to see and style.</p>
                 </div>
-                <button type="button" class="btn btn--primary" id="add-item-btn" aria-haspopup="dialog">
+                <button type="button" class="btn btn--primary" id="add-item-btn" disabled aria-haspopup="dialog">
                     Add an item
                     <svg class="icon" aria-hidden="true">
                         <use href="#icon-plus" />
@@ -223,9 +223,10 @@
             <div class="chips" id="chips" role="group" aria-label="Category">
                 <button type="button" class="chip is-active" data-category="All" aria-pressed="true">All</button>
                 <button type="button" class="chip" data-category="Tops" aria-pressed="false">Tops</button>
-                <button type="button" class="chip" data-category="Bottoms" aria-pressed="false">Bottoms</button>
-                <button type="button" class="chip" data-category="Knitwear" aria-pressed="false">Knitwear</button>
-                <button type="button" class="chip" data-category="Outerwear" aria-pressed="false">Outerwear</button>
+                <button type="button" class="chip" data-category="Abayas" aria-pressed="false">Abayas</button>
+                <button type="button" class="chip" data-category="Pants" aria-pressed="false">Pants</button>
+                <button type="button" class="chip" data-category="Sweaters" aria-pressed="false">Sweaters</button>
+                <button type="button" class="chip" data-category="Jackets" aria-pressed="false">Jackets</button>
                 <button type="button" class="chip" data-category="Shoes" aria-pressed="false">Shoes</button>
                 <button type="button" class="chip" data-category="Accessories" aria-pressed="false">Accessories</button>
             </div>
@@ -239,6 +240,7 @@
                 <button type="button" class="btn btn--outline" id="empty-reset">Clear filters</button>
             </div>
 
+            <button type="button" class="btn btn--outline" id="retry-load" hidden>Try loading again</button>
             <p class="closet-status" id="status" role="status" aria-live="polite"></p>
 
         </main>
@@ -268,6 +270,7 @@
                     <button type="button" class="btn btn--outline btn--sm" id="photo-pick">Choose photo</button>
                 </div>
             </div>
+            <label class="filters__check"><input type="checkbox" id="prepare-photo" checked> Prepare a catalog photo with AI (optional)</label>
             <p class="photo-guidance"><strong>Photo tip</strong> Lay or hang one item against a plain, light background. Keep the full item in frame and use even lighting. Background removal uses a shared free AI service; the selected photo is sent to that service, which can be busy or unavailable.</p>
             <p class="modal__photo-error" id="photo-error" role="alert" hidden></p>
             <p class="photo-progress" id="photo-progress" role="status" aria-live="polite" hidden></p>
@@ -276,7 +279,7 @@
             <div class="modal__row">
                 <div class="mfield">
                     <label for="item-name">Item name</label>
-                    <input type="text" id="item-name" placeholder="e.g. Linen blazer" autocomplete="off" required>
+                    <input type="text" id="item-name" maxlength="150" placeholder="e.g. Linen blazer" autocomplete="off" required>
                     <p class="mfield__error" id="name-error" role="alert" hidden>Please name your item.</p>
                 </div>
                 <div class="mfield">
@@ -284,10 +287,11 @@
                     <div class="mselect">
                         <select id="item-category" required>
                             <option value="">Select category</option>
-                            <option>Tops</option>
-                            <option>Bottoms</option>
-                            <option>Knitwear</option>
-                            <option>Outerwear</option>
+                            <option value="Tops">Tops</option>
+                            <option value="Abayas">Abayas</option>
+                            <option value="Pants">Pants</option>
+                            <option value="Sweaters">Sweaters</option>
+                            <option value="Jackets">Jackets</option>
                             <option>Shoes</option>
                             <option>Accessories</option>
                         </select>
@@ -309,9 +313,16 @@
             </div>
         </form>
     </dialog>
+    <dialog class="modal__loading" id="modal-loading" aria-labelledby="modal-loading-message">
+            <div class="modal__loading-card" id="modal-loading-card" role="status" aria-live="polite" tabindex="-1">
+                <span class="modal__loading-spinner" aria-hidden="true"></span>
+                <strong id="modal-loading-message">Preparing your photo…</strong>
+                <span>Please wait a moment.</span>
+            </div>
+    </dialog>
 
-    <script src="../../assets/js/wardrobe-data.js"></script>
-    <script src="../../assets/js/closet.js?v=20261216-free-model"></script>
+    <script src="../../assets/js/Wardrobe-data.js"></script>
+    <script src="../../assets/js/closet.js?v=20261226-loading-dialog-v2"></script>
 </body>
 
 </html>
